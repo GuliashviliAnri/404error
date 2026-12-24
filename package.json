@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "setup:python": "node scripts/setup-pyodide.mjs"
+    "setup:python": "node scripts/setup-pyodide.mjs",
+    "predev": "node scripts/setup-pyodide.mjs",
+    "prebuild": "node scripts/setup-pyodide.mjs"
   },
   "dependencies": {
     "next": "15.5.31",
