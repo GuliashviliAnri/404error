@@ -1,0 +1,3 @@
+import type {Metadata} from 'next';import './globals.css';import Header from '@/components/header';import RouteProgress from '@/components/route-progress';
+export const metadata:Metadata={title:'404error — ისწავლე პროგრამირება ქართულად',description:'ქართული პროგრამირების სასწავლო პლატფორმა: გზამკვლევები, პრაქტიკა, გამოცდები და პროგრესი.'};
+export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="ka" suppressHydrationWarning><body><RouteProgress/><Header/>{children}<footer className="footer"><div className="container footer-inner"><span><b>&lt;/&gt; 404error</b> · ისწავლე, ივარჯიშე, შექმენი.</span><span>პირველი სამუშაო ვერსია · v0.1</span></div></footer></body></html>}

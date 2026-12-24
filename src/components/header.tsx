@@ -1,0 +1,3 @@
+import Link from 'next/link';
+import ThemeToggle from './theme-toggle';
+export default function Header(){return <header className="site-header"><div className="header-inner container"><Link className="brand" href="/"><span className="brand-mark">&lt;/&gt;</span> 404<span className="brand-accent">error</span></Link><nav className="top-nav" aria-label="მთავარი ნავიგაცია"><Link href="/">მთავარი</Link><Link href="/courses">კურსები</Link><Link href="/roadmap">Roadmap</Link><Link href="/arena">Arena</Link><Link href="/dashboard">ჩემი პანელი</Link></nav><div className="header-actions"><ThemeToggle/><Link className="btn btn-ghost btn-small" href="/login">შესვლა</Link><Link className="btn btn-primary btn-small" href="/register">რეგისტრაცია</Link></div></div></header>}

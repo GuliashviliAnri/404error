@@ -1,0 +1,2 @@
+import Link from 'next/link';import type {Course} from '@/lib/content';import TechLogo from '@/components/tech-logo';
+export default function CourseCard({course}:{course:Course}){return <Link href={`/courses/${course.slug}`} className="course-card"><TechLogo course={course}/><div className="grow"><h3>{course.title}</h3><p>{course.subtitle}</p><div className="meta">{course.lessons>0?`${course.lessons} გამოქვეყნებული გაკვეთილი`:'მასალა მზადდება'} · {course.group}</div></div><span className="arrow">↗</span></Link>}

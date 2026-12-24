@@ -1,0 +1,2 @@
+import {courses} from '@/lib/content';import CourseCard from '@/components/course-card';
+export default function Courses(){return <main className="container page"><div className="page-title"><span className="kicker">კურსების კატალოგი</span><h1>რას ისწავლი დღეს?</h1><p>ამჟამად გამოქვეყნებულია Python-ის საწყისი ოთხი გაკვეთილი. დანარჩენი კურსები მზადების პროცესშია; მათ სასწავლო მასალად არ ვასაღებთ.</p></div><div className="course-grid">{courses.map(c=><CourseCard key={c.slug} course={c}/>)}</div></main>}
