@@ -14,17 +14,29 @@ const files = [
 ];
 
 try {
-  await Promise.all(files.map((file) => access(path.join(source, file))));
-} catch {
-  console.error('Pyodide 0.29.3 ვერ მოიძებნა. ჯერ გაუშვი npm install პროექტის მთავარ საქაღალდეში.');
-  process.exitCode = 1;
-  process.exit();
+  for (const file of files) {
+    const info = await stat(path.join(source, file));
+    if (!info.isFile() || info.size === 0) throw new Error(file + ' is missing or empty');
+  }
+} catch (error) {
+  console.error('404error: Pyodide-ის ფაილები ვერ მოიძებნა node_modules/pyodide-ში.');
+  console.error('პროექტის მთავარ საქაღალდეში ჯერ გაუშვი npm install, შემდეგ npm run dev.');
+  console.error(String(error));
+  process.exit(1);
 }
 
 await mkdir(destination, { recursive: true });
+let copied = 0;
 for (const file of files) {
-  await copyFile(path.join(source, file), path.join(destination, file));
-  const bytes = (await stat(path.join(destination, file))).size;
-  console.log(`✓ /pyodide/${file} (${(bytes / 1024 / 1024).toFixed(2)} MB)`);
+  const from = path.join(source, file);
+  const to = path.join(destination, file);
+  const sourceInfo = await stat(from);
+  const destinationInfo = await stat(to).catch(() => null);
+  if (!destinationInfo || destinationInfo.size !== sourceInfo.size) {
+    await copyFile(from, to);
+    copied++;
+  }
+  await access(to);
 }
-console.log('მზადაა! Python-ის ფაილები ახლა პროექტის public/pyodide საქაღალდეშია.');
+console.log('404error: Python Runtime მზადაა (/pyodide/pyodide.js). ' +
+  (copied ? copied + ' ფაილი მომზადებულია.' : 'ფაილები უკვე ადგილზეა.'));
