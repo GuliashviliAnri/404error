@@ -1,0 +1,1425 @@
+[
+  {
+    "slug": "django-http",
+    "title": "Backend და HTTP",
+    "subtitle": "Request, response, URL, JSON, status code",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [],
+    "objectives": [
+      "მოთხოვნა-პასუხის პროტოკოლი",
+      "კლიენტის მოთხოვნა",
+      "სერვერის პასუხი"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "ბრაუზერი ან API კლიენტი სერვერს HTTP მოთხოვნას უგზავნის. URL განსაზღვრავს რესურსს, method — მოქმედებას, headers — მეტამონაცემებს, body — გადასაცემ მონაცემებს. HTTPS კავშირს შიფრავს.",
+          "GET ინფორმაციის კითხვა, POST შექმნა/მოქმედება, PUT სრული შეცვლა, PATCH ნაწილობრივი შეცვლა, DELETE წაშლა. 200 წარმატება, 201 შექმნა, 400 არასწორი მოთხოვნა, 401 არაავტორიზებული, 403 აკრძალული, 404 ვერ მოიძებნა, 500 სერვერის პრობლემა."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "Python-ში JSON გადაცემის ფორმატია და არა უშუალოდ dict. json.dumps გარდაქმნის Python ობიექტს ტექსტად, loads საპირისპიროდ."
+        ],
+        "code": "import json\nbody = {\"id\": 1, \"title\": \"Learn Django\", \"done\": False}\nprint(json.dumps(body))",
+        "output": "{\"id\": 1, \"title\": \"Learn Django\", \"done\": false}",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "HTTP",
+        "მოთხოვნა-პასუხის პროტოკოლი"
+      ],
+      [
+        "Request",
+        "კლიენტის მოთხოვნა"
+      ],
+      [
+        "Response",
+        "სერვერის პასუხი"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "HTTP",
+        "q": "ახალი რესურსის წარმატებული შექმნის სტატუსი?",
+        "options": [
+          "201",
+          "404",
+          "500"
+        ],
+        "answer": 0,
+        "why": "201 Created შექმნას აღნიშნავს."
+      },
+      {
+        "tag": "Request",
+        "q": "GET-ის დანიშნულება?",
+        "options": [
+          "ყოველ ჯერზე შექმნა",
+          "ინფორმაციის კითხვა",
+          "პაროლის წაშლა"
+        ],
+        "answer": 1,
+        "why": "GET უსაფრთხო კითხვის მეთოდია."
+      },
+      {
+        "tag": "Response",
+        "q": "HTTPS რას უზრუნველყოფს?",
+        "options": [
+          "ყველა კოდის ავტომატურ შეკეთებას",
+          "მონაცემთა ბაზის შექმნას",
+          "კავშირის დაშიფვრას"
+        ],
+        "answer": 2,
+        "why": "TLS კავშირის კონფიდენციალურობას და მთლიანობას იცავს."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "შექმენი JSON პასუხი {\"status\":\"ok\",\"count\":2} და დაბეჭდე.",
+      "starter": "",
+      "solution": "import json\nprint(json.dumps({\"status\":\"ok\",\"count\":2}))",
+      "type": "external",
+      "expectedOutput": "{\"status\": \"ok\", \"count\": 2}"
+    },
+    "source": "https://docs.djangoproject.com/en/5.2/topics/http/",
+    "module": 1,
+    "language": "Python 3"
+  },
+  {
+    "slug": "django-setup",
+    "title": "Django პროექტის შექმნა",
+    "subtitle": "venv, pip, manage.py და აპლიკაციების სტრუქტურა",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [
+      "django-http"
+    ],
+    "objectives": [
+      "იზოლირებული დამოკიდებულებები",
+      "საიტის კონფიგურაცია",
+      "ფუნქციური მოდული"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "დაგჭირდება Python 3.12+ და ტერმინალი. macOS/Linux-ზე python3 -m venv .venv და source .venv/bin/activate; Windows PowerShell-ში py -m venv .venv და .venv\\Scripts\\Activate.ps1 (ან გამოიყენე უშუალოდ .venv\\Scripts\\python.exe). PyCharm/VS Code-ში აირჩიე ეს interpreter.",
+          "Django project შეიცავს settings.py, urls.py, asgi.py, wsgi.py; app შეიცავს models.py, views.py და tests.py. დაამატე tasks.apps.TasksConfig INSTALLED_APPS-ში config/settings.py-ში. ამ კურსში პროექტის სახელია config, აპის tasks."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "ტერმინალში ცარიელ საქაღალდეში გაუშვი ქვემოთ მოცემული ბრძანებები. Django-ს 5.2 LTS ვერსიის ხაზი გამოიყენება. migrate ქმნის ჩაშენებულ ცხრილებს. runserver მხოლოდ განვითარებისათვისაა."
+        ],
+        "code": "python -m pip install \"Django>=5.2,<5.3\"\npython -m django startproject config .\npython manage.py startapp tasks\npython manage.py migrate\npython manage.py runserver",
+        "output": "http://127.0.0.1:8000/ — Django-ს საწყისი გვერდი",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "Virtual environment",
+        "იზოლირებული დამოკიდებულებები"
+      ],
+      [
+        "Project",
+        "საიტის კონფიგურაცია"
+      ],
+      [
+        "App",
+        "ფუნქციური მოდული"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "Virtual environment",
+        "q": "venv რატომ გვჭირდება?",
+        "options": [
+          "CSS-ისთვის",
+          "დამოკიდებულებების იზოლაციისთვის",
+          "ბაზის წასაშლელად"
+        ],
+        "answer": 1,
+        "why": "თითო პროექტს ცალკე პაკეტები აქვს."
+      },
+      {
+        "tag": "Project",
+        "q": "რომელი ფაილი შეიცავს პროექტის კონფიგურაციას?",
+        "options": [
+          "models.py",
+          "README.md",
+          "settings.py"
+        ],
+        "answer": 2,
+        "why": "Settings-ში აპები და პარამეტრებია."
+      },
+      {
+        "tag": "App",
+        "q": "runserver production-ისთვის არის?",
+        "options": [
+          "არა",
+          "კი",
+          "მხოლოდ PostgreSQL-ით"
+        ],
+        "answer": 0,
+        "why": "Django-ს განვითარების სერვერი production-ს არ ემსახურება."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "დაამატე tasks აპი INSTALLED_APPS-ში და შეამოწმე კონფიგურაცია.",
+      "starter": "",
+      "solution": "python manage.py check",
+      "type": "external",
+      "expectedOutput": "System check identified no issues (0 silenced)."
+    },
+    "source": "https://docs.djangoproject.com/en/5.2/intro/tutorial01/",
+    "module": 1,
+    "language": "Terminal"
+  },
+  {
+    "slug": "django-urls",
+    "title": "URL routing და Views",
+    "subtitle": "HttpResponse და JsonResponse",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [
+      "django-setup"
+    ],
+    "objectives": [
+      "მისამართების რუკა",
+      "მოთხოვნის დამმუშავებელი",
+      "JSON პასუხი"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "Django URL resolver მოთხოვნის გზას urlpatterns-ის მიხედვით view-ს უკავშირებს. View ფუნქცია იღებს request-ს და აბრუნებს HttpResponse-ს ან JsonResponse-ს.",
+          "Path converter <int:pk> URL-ის ნაწილს მთელ რიცხვად გადასცემს. app-ის routes ცალკე urls.py-ში განთავსება ამარტივებს პროექტს; include გადასცემს დარჩენილ გზას."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "შექმენი tasks/views.py და tasks/urls.py; config/urls.py-ში დაამატე path(\"tasks/\", include(\"tasks.urls\")). ახლა /tasks/health/ აბრუნებს JSON-ს."
+        ],
+        "code": "# tasks/views.py\nfrom django.http import JsonResponse\ndef health(request):\n    return JsonResponse({\"status\": \"ok\"})\n\n# tasks/urls.py\nfrom django.urls import path\nfrom .views import health\nurlpatterns = [path(\"health/\", health, name=\"health\")]",
+        "output": "GET /tasks/health/ → 200 {\"status\": \"ok\"}",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "URLconf",
+        "მისამართების რუკა"
+      ],
+      [
+        "View",
+        "მოთხოვნის დამმუშავებელი"
+      ],
+      [
+        "JsonResponse",
+        "JSON პასუხი"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "URLconf",
+        "q": "View რას აბრუნებს?",
+        "options": [
+          "მხოლოდ CSS-ს",
+          "მხოლოდ URL-ს",
+          "HTTP response-ს"
+        ],
+        "answer": 2,
+        "why": "View მოთხოვნას პასუხობს."
+      },
+      {
+        "tag": "View",
+        "q": "include რას აკეთებს?",
+        "options": [
+          "სხვა URLconf-ს აერთიანებს",
+          "მოდელს ქმნის",
+          "სერვერს აჩერებს"
+        ],
+        "answer": 0,
+        "why": "include გზებს აპის URLconf-ს გადასცემს."
+      },
+      {
+        "tag": "JsonResponse",
+        "q": "JsonResponse რა ფორმატს აბრუნებს?",
+        "options": [
+          "SQL",
+          "JSON",
+          "JPEG"
+        ],
+        "answer": 1,
+        "why": "JSON პასუხის Content-Type application/json-ია."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "დაამატე /tasks/version/ view, რომელიც აბრუნებს {\"version\":1}.",
+      "starter": "",
+      "solution": "# tasks/views.py დამატება\ndef version(request):\n    return JsonResponse({\"version\": 1})\n# tasks/urls.py import-ში დაამატე version\n# urlpatterns-ში დაამატე:\n# path(\"version/\", version, name=\"version\")",
+      "type": "external",
+      "expectedOutput": "GET /tasks/version/ → 200 {\"version\": 1}"
+    },
+    "source": "https://docs.djangoproject.com/en/5.2/topics/http/urls/",
+    "module": 1,
+    "language": "Python 3"
+  },
+  {
+    "slug": "django-models",
+    "title": "Models და Migrations",
+    "subtitle": "Task მოდელი, ველები და სქემის ცვლილებები",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [
+      "django-urls"
+    ],
+    "objectives": [
+      "ბაზის ობიექტის აღწერა",
+      "სქემის ცვლილების ვერსია",
+      "მოდელის ველი"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "Model კლასს ცხრილად წარმოიდგინე. CharField ტექსტია შეზღუდული სიგრძით; BooleanField ლოგიკურია; DateTimeField დროზეა. Django ავტომატურად ამატებს id-ს თუ სხვა primary key არ გაქვს.",
+          "Task-ს აუცილებლად უნდა ჰყავდეს owner. ForeignKey მომხმარებელზე უზრუნველყოფს კავშირს; on_delete=CASCADE მომხმარებლის წაშლისას მის დავალებებსაც შლის. settings.AUTH_USER_MODEL ჩაშენებულ ან custom მოდელზე მიუთითებს."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "შეცვალე tasks/models.py. გაუშვი python manage.py makemigrations tasks და python manage.py migrate. Migration ფაილები Git-ში შეინახე."
+        ],
+        "code": "from django.conf import settings\nfrom django.db import models\n\nclass Task(models.Model):\n    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)\n    title = models.CharField(max_length=120)\n    done = models.BooleanField(default=False)\n    created_at = models.DateTimeField(auto_now_add=True)\n\n    def __str__(self):\n        return self.title",
+        "output": "მიგრაციის შემდეგ იქმნება tasks_task ცხრილი.",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "Model",
+        "ბაზის ობიექტის აღწერა"
+      ],
+      [
+        "Migration",
+        "სქემის ცვლილების ვერსია"
+      ],
+      [
+        "Field",
+        "მოდელის ველი"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "Model",
+        "q": "makemigrations რას აკეთებს?",
+        "options": [
+          "ქმნის ცვლილების ფაილს",
+          "იყენებს ცვლილებას ბაზაზე",
+          "შლის მოდელს"
+        ],
+        "answer": 0,
+        "why": "makemigrations ადგენს სქემის ცვლილებებს."
+      },
+      {
+        "tag": "Migration",
+        "q": "migrate რას აკეთებს?",
+        "options": [
+          "ქმნის მარტო Python ფაილს",
+          "იყენებს მიგრაციებს",
+          "ქმნის მომხმარებელს"
+        ],
+        "answer": 1,
+        "why": "migrate ბაზის სქემას აახლებს."
+      },
+      {
+        "tag": "Field",
+        "q": "ForeignKey owner რას აღწერს?",
+        "options": [
+          "title-ის სიგრძეს",
+          "HTTP method-ს",
+          "დავალების მომხმარებელთან კავშირს"
+        ],
+        "answer": 2,
+        "why": "ForeignKey მონაცემთა კავშირს ქმნის."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "დაამატე optional description ველი (ცარიელი ტექსტი დასაშვებია), შემდეგ შექმენი და გამოიყენე მიგრაცია.",
+      "starter": "",
+      "solution": "# Task კლასში\ndescription = models.TextField(blank=True, default=\"\")\n# Terminal:\n# python manage.py makemigrations tasks\n# python manage.py migrate",
+      "type": "external",
+      "expectedOutput": "მიგრაცია წარმატებულია; ძველი რიგები არ იკარგება."
+    },
+    "source": "https://docs.djangoproject.com/en/5.2/topics/db/models/",
+    "module": 1,
+    "language": "Python 3"
+  },
+  {
+    "slug": "django-orm",
+    "title": "ORM — QuerySet და CRUD",
+    "subtitle": "create, filter, get, update, delete",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [
+      "django-models"
+    ],
+    "objectives": [
+      "ობიექტებისა და ბაზის დაკავშირება",
+      "მოთხოვნების შედეგი",
+      "მოთხოვნის მოგვიანებით შესრულება"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "Django ORM Python-იდან SQL-ს ქმნის. get ერთ ობიექტს ითხოვს და თუ არ არსებობს DoesNotExist-ს გამოიწვევს; filter QuerySet-ს აბრუნებს, რომელიც ცარიელიც შეიძლება იყოს. QuerySet ხშირად lazy-ა, მოთხოვნა iteration/ list()-ის დროს სრულდება.",
+          "create ახალ ჩანაწერს ქმნის; save() ცვლილებას ინახავს; update() ჯგუფურ განახლებას აკეთებს მოდელის save მეთოდის გამოძახების გარეშე. delete() სიფრთხილით გამოიყენე. მომხმარებლის დავალებები ყოველთვის owner-ით გაფილტრე."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "გაუშვი python manage.py shell ახალ სასწავლო ბაზაში. შექმენი ან მოიძიე ანა და ერთი დავალება; get_or_create მხოლოდ ძებნის გასაღების მიხედვით მოძებნის."
+        ],
+        "code": "from django.contrib.auth import get_user_model\nfrom tasks.models import Task\nUser = get_user_model()\nana, _ = User.objects.get_or_create(username=\"ana\")\ntask, _ = Task.objects.get_or_create(owner=ana, title=\"Study ORM\")\nprint(task.title, task.done)",
+        "output": "Study ORM False (ახალ ჩანაწერზე)",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "ORM",
+        "ობიექტებისა და ბაზის დაკავშირება"
+      ],
+      [
+        "QuerySet",
+        "მოთხოვნების შედეგი"
+      ],
+      [
+        "Lazy evaluation",
+        "მოთხოვნის მოგვიანებით შესრულება"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "ORM",
+        "q": "filter თუ რიგი არ არის რას აბრუნებს?",
+        "options": [
+          "ყოველთვის exception-ს",
+          "ცარიელ QuerySet-ს",
+          "მხოლოდ None-ს"
+        ],
+        "answer": 1,
+        "why": "filter ნულ ან მეტ რიგს აბრუნებს."
+      },
+      {
+        "tag": "QuerySet",
+        "q": "get როცა არ არსებობს?",
+        "options": [
+          "ცარიელ list-ს",
+          "0",
+          "DoesNotExist"
+        ],
+        "answer": 2,
+        "why": "get ზუსტად ერთ ობიექტს მოითხოვს."
+      },
+      {
+        "tag": "Lazy evaluation",
+        "q": "owner ფილტრი რატომ გვჭირდება?",
+        "options": [
+          "სხვა მომხმარებლის მონაცემის გამოსარიცხად",
+          "CSS-ისთვის",
+          "დალაგებისთვის მხოლოდ"
+        ],
+        "answer": 0,
+        "why": "owner-ით იზოლირდება მომხმარებლის მონაცემები."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "ანა-ს Study ORM დავალება მონიშნე შესრულებულად და გამოიტანე done.",
+      "starter": "",
+      "solution": "task = Task.objects.get(owner=ana, title=\"Study ORM\")\ntask.done = True\ntask.save(update_fields=[\"done\"])\nprint(task.done)",
+      "type": "external",
+      "expectedOutput": "True"
+    },
+    "source": "https://docs.djangoproject.com/en/5.2/topics/db/queries/",
+    "module": 2,
+    "language": "Python 3"
+  },
+  {
+    "slug": "django-admin",
+    "title": "Django Admin და მომხმარებელი",
+    "subtitle": "Staff, superuser და ადმინისტრირება",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [
+      "django-orm"
+    ],
+    "objectives": [
+      "ადმინისტრირების ინტერფეისი",
+      "სრული უფლებების მქონე მომხმარებელი",
+      "ადმინში შესვლის უფლება"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "Admin მონაცემთა მოდელების მართვას ამარტივებს. Terminal-ში python manage.py createsuperuser შექმნის ადმინისტრატორს. გამოიყენე მხოლოდ სასწავლო გარემოში, რეალურ გარემოში მინიმალური უფლებები მიეცი პერსონალს.",
+          "tasks/admin.py-ში მოდელის რეგისტრაციით Task გამოჩნდება /admin/-ზე. ModelAdmin list_display განსაზღვრავს სვეტებს, list_filter ფილტრებს, search_fields ძებნას."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "Admin არ არის მომხმარებლის საჯარო API. მომხმარებლისთვის დამოუკიდებელი ავტორიზაცია და ownership კონტროლი კვლავ საჭიროა."
+        ],
+        "code": "from django.contrib import admin\nfrom .models import Task\n\n@admin.register(Task)\nclass TaskAdmin(admin.ModelAdmin):\n    list_display = (\"title\", \"owner\", \"done\")\n    list_filter = (\"done\",)\n    search_fields = (\"title\",)",
+        "output": "/admin/ → Tasks: title, owner, done",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "Admin",
+        "ადმინისტრირების ინტერფეისი"
+      ],
+      [
+        "Superuser",
+        "სრული უფლებების მქონე მომხმარებელი"
+      ],
+      [
+        "Staff",
+        "ადმინში შესვლის უფლება"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "Admin",
+        "q": "is_staff რისთვისაა?",
+        "options": [
+          "ყველა მონაცემის საჯაროდ გამოქვეყნება",
+          "მხოლოდ password reset",
+          "admin-ში შესვლის შესაძლებლობა"
+        ],
+        "answer": 2,
+        "why": "Staff მომხმარებელს admin-ში შესვლა შეუძლია აქტიურობის პირობებში."
+      },
+      {
+        "tag": "Superuser",
+        "q": "list_filter რას ქმნის?",
+        "options": [
+          "ადმინის ფილტრებს",
+          "ბაზის primary key-ს",
+          "მიგრაციას"
+        ],
+        "answer": 0,
+        "why": "list_filter ადმინის UI-ს ფილტრებია."
+      },
+      {
+        "tag": "Staff",
+        "q": "Admin საკმარისია საჯარო API უფლებებისთვის?",
+        "options": [
+          "კი",
+          "არა",
+          "მხოლოდ superuser-ით"
+        ],
+        "answer": 1,
+        "why": "API დამოუკიდებლად ამოწმებს უფლებებს."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "დაამატე created_at სვეტი list_display-ში.",
+      "starter": "",
+      "solution": "list_display = (\"title\", \"owner\", \"done\", \"created_at\")",
+      "type": "external",
+      "expectedOutput": "Admin ცხრილში ოთხი სვეტია."
+    },
+    "source": "https://docs.djangoproject.com/en/5.2/ref/contrib/admin/",
+    "module": 2,
+    "language": "Python 3"
+  },
+  {
+    "slug": "django-postgres",
+    "title": "Django + PostgreSQL",
+    "subtitle": "DATABASES, Psycopg და გარემოს ცვლადები",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [
+      "django-admin"
+    ],
+    "objectives": [
+      "ბაზის დრაივერის არჩევა",
+      "გარედან მიწოდებული პარამეტრი",
+      "ბაზასთან კავშირი"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "SQLite სასწავლო დასაწყისისთვის მარტივია, PostgreSQL production-სთან მეტი მსგავსება აქვს. შექმენი ცალკე taskdb და უფლებამოსილი role. pip install \"psycopg[binary]\" გაამზადებს PostgreSQL დრაივერს.",
+          "DB_NAME, DB_USER, DB_PASSWORD, DB_HOST, DB_PORT ტერმინალის გარემოში დააყენე. macOS/Linux: export DB_NAME=taskdb; Windows PowerShell: $env:DB_NAME=\"taskdb\". დანარჩენი ცვლადები ანალოგიურად; რეალური პაროლი Git-ში არ ჩაწერო."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "settings.py-ში შეცვალე DATABASES. გაუშვი migrate ახალ ბაზაზე. SQLite-ის ძველი ჩანაწერები ავტომატურად არ გადადის — ახალი სასწავლო მონაცემები შექმენი ORM-ით."
+        ],
+        "code": "import os\nDATABASES = {\n    \"default\": {\n        \"ENGINE\": \"django.db.backends.postgresql\",\n        \"NAME\": os.environ[\"DB_NAME\"],\n        \"USER\": os.environ[\"DB_USER\"],\n        \"PASSWORD\": os.environ[\"DB_PASSWORD\"],\n        \"HOST\": os.environ.get(\"DB_HOST\", \"127.0.0.1\"),\n        \"PORT\": os.environ.get(\"DB_PORT\", \"5432\"),\n    }\n}",
+        "output": "python manage.py migrate → მიგრაციები PostgreSQL-ზე",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "Database engine",
+        "ბაზის დრაივერის არჩევა"
+      ],
+      [
+        "Environment variable",
+        "გარედან მიწოდებული პარამეტრი"
+      ],
+      [
+        "Connection",
+        "ბაზასთან კავშირი"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "Database engine",
+        "q": "ENGINE PostgreSQL-ისთვის?",
+        "options": [
+          "django.db.backends.postgresql",
+          "django.db.backends.sqlite3",
+          "postgres.sql"
+        ],
+        "answer": 0,
+        "why": "Django-ს PostgreSQL backend-ის სრული სახელია."
+      },
+      {
+        "tag": "Environment variable",
+        "q": "პაროლი სად უნდა იყოს?",
+        "options": [
+          "GitHub README-ში",
+          "გარემოს ცვლადში ან secret manager-ში",
+          "frontend JS-ში"
+        ],
+        "answer": 1,
+        "why": "პაროლი სერვერის საიდუმლოა."
+      },
+      {
+        "tag": "Connection",
+        "q": "SQLite მონაცემები ავტომატურად გადადის?",
+        "options": [
+          "კი",
+          "მხოლოდ migrate-ით",
+          "არა"
+        ],
+        "answer": 2,
+        "why": "Migration სქემას ქმნის და მონაცემებს სხვა ბაზიდან არ აკოპირებს."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "გაუშვი Django shell და დაბეჭდე გამოყენებული database vendor.",
+      "starter": "",
+      "solution": "from django.db import connection\nprint(connection.vendor)",
+      "type": "external",
+      "expectedOutput": "postgresql"
+    },
+    "source": "https://docs.djangoproject.com/en/5.2/ref/databases/",
+    "module": 2,
+    "language": "Python 3"
+  },
+  {
+    "slug": "django-orm-advanced",
+    "title": "Relations, Query Optimization და Atomic",
+    "subtitle": "select_related, annotate, transaction.atomic",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [
+      "django-postgres"
+    ],
+    "objectives": [
+      "დამატებითი მოთხოვნების პრობლემა",
+      "ForeignKey-ის JOIN-ით წამოღება",
+      "ტრანზაქციის საზღვარი"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "როდესაც თითო Task-ის owner.username-ს ცალ-ცალკე კითხულობ, ORM შეიძლება თითო owner-ზე დამატებით მოთხოვნას აკეთებდეს. select_related(\"owner\") ForeignKey/one-to-one კავშირს JOIN-ით წინასწარ იღებს; prefetch_related many-to-many და reverse relations-ს ცალკე შეკრებილი მოთხოვნებით იღებს.",
+          "annotate თითო ობიექტს გამოთვლილ ველს უმატებს; aggregate მთელ QuerySet-ს აჯამებს. transaction.atomic() ოპერაციებს ერთ ტრანზაქციად აერთიანებს; exception-ის შემთხვევაში rollback ხდება."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "გაუშვი shell-ში (შექმენი მინიმუმ ერთი Task). დააკვირდი შედეგს. QuerySet-ს order_by დაეხმარება სტაბილურ დალაგებაში."
+        ],
+        "code": "from tasks.models import Task\nfrom django.db import transaction\nfor task in Task.objects.select_related(\"owner\").order_by(\"id\"):\n    print(task.title, task.owner.username)\nwith transaction.atomic():\n    Task.objects.filter(title=\"Study ORM\", owner__username=\"ana\").update(done=True)",
+        "output": "მაგალითად Study ORM ana; განახლება სრულდება ატომურად.",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "N+1",
+        "დამატებითი მოთხოვნების პრობლემა"
+      ],
+      [
+        "select_related",
+        "ForeignKey-ის JOIN-ით წამოღება"
+      ],
+      [
+        "atomic",
+        "ტრანზაქციის საზღვარი"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "N+1",
+        "q": "select_related owner რისთვისაა?",
+        "options": [
+          "პაროლის შეცვლისთვის",
+          "ForeignKey JOIN-ით წამოსაღებად",
+          "Redis-ის ჩასართავად"
+        ],
+        "answer": 1,
+        "why": "select_related ერთ SQL მოთხოვნაში წამოიღებს owner-ს."
+      },
+      {
+        "tag": "select_related",
+        "q": "annotate რას ამატებს?",
+        "options": [
+          "ახალ app-ს",
+          "სერვერს",
+          "გამოთვლილ ველს თითო ობიექტს"
+        ],
+        "answer": 2,
+        "why": "annotate მნიშვნელობას თითო შედეგზე ითვლის."
+      },
+      {
+        "tag": "atomic",
+        "q": "atomic ბლოკში error რა შედეგია?",
+        "options": [
+          "ბლოკის ცვლილებები გაუქმდება",
+          "ყველა ბაზა წაიშლება",
+          "მუდამ COMMIT"
+        ],
+        "answer": 0,
+        "why": "Exception ატომურ ბლოკს rollback-მდე მიჰყავს."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "დაითვალე თითო მომხმარებლის Task-ები, მათ შორის ნულიც, annotate(Count(...))-ით.",
+      "starter": "",
+      "solution": "from django.contrib.auth import get_user_model\nfrom django.db.models import Count\nfor user in get_user_model().objects.annotate(task_count=Count(\"task\")).order_by(\"username\"):\n    print(user.username, user.task_count)",
+      "type": "external",
+      "expectedOutput": "მაგალითად ana 1"
+    },
+    "source": "https://docs.djangoproject.com/en/5.2/topics/db/optimization/",
+    "module": 2,
+    "language": "Python 3"
+  },
+  {
+    "slug": "django-templates-forms",
+    "title": "Templates, Forms და CSRF",
+    "subtitle": "Server-rendered ფორმები, validation და POST",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [
+      "django-orm-advanced"
+    ],
+    "objectives": [
+      "HTML შაბლონი",
+      "მონაცემების ვალიდაცია",
+      "ყალბი საიტთაშორისი მოთხოვნა"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "Django-ს template ცვლადებს HTML-ში {{ value }}-ით აჩვენებს და ნაგულისხმევად HTML-ს escape-ს უკეთებს. ფორმა მომხმარებლის input-ს ამოწმებს. is_valid() გამოყოფს cleaned_data-ს და errors-ს.",
+          "ModelForm მოდელის ველებიდან ფორმას ქმნის. owner არასოდეს მიიღოს მომხმარებლის ფორმიდან: view-ში request.user-ს მიაბი. login_required არაავტორიზებულ მომხმარებელს შესვლაზე გადაიყვანს. ფორმაში {% csrf_token %} აუცილებელია POST-ისთვის; CSRF დაცვა არ გამორთო."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "tasks/forms.py-ში შექმენი TaskForm. tasks/views.py-ში new_task view. templates/tasks/new.html-ში მოათავსე <form method=\"post\">{% csrf_token %}{{ form.as_p }}<button>Save</button></form>. URL-ზე მიაბი new_task და გამოიყენე Django login route ან admin-ში შესული სესია."
+        ],
+        "code": "# tasks/forms.py\nfrom django import forms\nfrom .models import Task\nclass TaskForm(forms.ModelForm):\n    class Meta:\n        model = Task\n        fields = [\"title\"]\n\n# tasks/views.py დამატება\nfrom django.contrib.auth.decorators import login_required\nfrom django.shortcuts import render, redirect\nfrom .forms import TaskForm\n@login_required\ndef new_task(request):\n    form = TaskForm(request.POST if request.method == \"POST\" else None)\n    if request.method == \"POST\" and form.is_valid():\n        task = form.save(commit=False)\n        task.owner = request.user\n        task.save()\n        return redirect(\"new-task\")\n    return render(request, \"tasks/new.html\", {\"form\": form})",
+        "output": "ვალიდური POST → 302; ცარიელი title → ფორმის შეცდომა",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "Template",
+        "HTML შაბლონი"
+      ],
+      [
+        "Form",
+        "მონაცემების ვალიდაცია"
+      ],
+      [
+        "CSRF",
+        "ყალბი საიტთაშორისი მოთხოვნა"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "Template",
+        "q": "owner საიდან უნდა მივიღოთ?",
+        "options": [
+          "საჯარო POST owner ველიდან",
+          "URL title-დან",
+          "request.user-დან"
+        ],
+        "answer": 2,
+        "why": "ავტორიზებული იდენტობა სერვერზეა."
+      },
+      {
+        "tag": "Form",
+        "q": "CSRF token რისთვისაა?",
+        "options": [
+          "ყალბი საიტთაშორისი POST-ისგან დასაცავად",
+          "ტესტების ავტომატურად გასაშვებად",
+          "CSS-ისთვის"
+        ],
+        "answer": 0,
+        "why": "CSRF დაცვა მომხმარებლის სესიის ბოროტად გამოყენებას ართულებს."
+      },
+      {
+        "tag": "CSRF",
+        "q": "is_valid() როდის გამოიყენება?",
+        "options": [
+          "migrate-მდე",
+          "cleaned_data-მდე",
+          "მხოლოდ GET-ისთვის"
+        ],
+        "answer": 1,
+        "why": "მონაცემები ჯერ უნდა შემოწმდეს."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "შეამოწმე ცარიელი TaskForm Django shell-ში.",
+      "starter": "",
+      "solution": "from tasks.forms import TaskForm\nform = TaskForm({\"title\": \"\"})\nprint(form.is_valid())",
+      "type": "external",
+      "expectedOutput": "False"
+    },
+    "source": "https://docs.djangoproject.com/en/5.2/topics/forms/",
+    "module": 3,
+    "language": "Python 3"
+  },
+  {
+    "slug": "django-rest-serializer",
+    "title": "Django REST Framework — Serializers",
+    "subtitle": "JSON, validation და ModelSerializer",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [
+      "django-templates-forms"
+    ],
+    "objectives": [
+      "JSON-სა და ობიექტს შორის გარდაქმნა",
+      "მონაცემის სისწორის შემოწმება",
+      "მხოლოდ წაკითხვადი ველი"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "DRF API-ების აგებას ამარტივებს. Terminal: python -m pip install djangorestframework; INSTALLED_APPS-ში დაამატე \"rest_framework\". Serializer განსაზღვრავს API ფორმატს და ვალიდაციას; ModelSerializer მოდელის ველებს იყენებს.",
+          "API-ს კლიენტს owner-ის არჩევის უფლება არ უნდა ჰქონდეს. id და created_at მხოლოდ წაკითხვადია. validate_title დამატებით ამოწმებს არასასურველ whitespace-ს (DRF CharField თავადაც trims)."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "tasks/serializers.py-ში შექმენი ქვემოთ მოცემული კლასი; შემდეგ shell-ში გამოიძახე serializer.is_valid() მუტაციის გარეშე."
+        ],
+        "code": "from rest_framework import serializers\nfrom .models import Task\nclass TaskSerializer(serializers.ModelSerializer):\n    class Meta:\n        model = Task\n        fields = [\"id\", \"title\", \"done\", \"created_at\"]\n        read_only_fields = [\"id\", \"created_at\"]\n\n    def validate_title(self, value):\n        if not value.strip():\n            raise serializers.ValidationError(\"Title is required\")\n        return value.strip()",
+        "output": "TaskSerializer(data={\"title\":\"Read docs\"}).is_valid() → True",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "Serializer",
+        "JSON-სა და ობიექტს შორის გარდაქმნა"
+      ],
+      [
+        "Validation",
+        "მონაცემის სისწორის შემოწმება"
+      ],
+      [
+        "Read-only",
+        "მხოლოდ წაკითხვადი ველი"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "Serializer",
+        "q": "Serializer-ის დანიშნულება?",
+        "options": [
+          "გარდაქმნა და ვალიდაცია",
+          "ბაზის პაროლის შენახვა",
+          "CSS"
+        ],
+        "answer": 0,
+        "why": "Serializer API მონაცემის ფორმატსა და წესებს მართავს."
+      },
+      {
+        "tag": "Validation",
+        "q": "read_only_fields რას ნიშნავს?",
+        "options": [
+          "კლიენტი ვერ წაიკითხავს",
+          "კლიენტი ვერ ჩაწერს",
+          "ველი იშლება"
+        ],
+        "answer": 1,
+        "why": "ველი პასუხში ჩანს, input-ით არ იცვლება."
+      },
+      {
+        "tag": "Read-only",
+        "q": "is_valid()-ის გარეშე save შეიძლება?",
+        "options": [
+          "კი",
+          "მხოლოდ POST-ის გარეშე",
+          "არა"
+        ],
+        "answer": 2,
+        "why": "DRF save ვალიდირებულ მონაცემებს მოითხოვს."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "Serializer-ს გადაეცი ცარიელი title და დაბეჭდე is_valid().",
+      "starter": "",
+      "solution": "from tasks.serializers import TaskSerializer\ns = TaskSerializer(data={\"title\": \"\"})\nprint(s.is_valid())",
+      "type": "external",
+      "expectedOutput": "False"
+    },
+    "source": "https://www.django-rest-framework.org/api-guide/serializers/",
+    "module": 3,
+    "language": "Python 3"
+  },
+  {
+    "slug": "django-rest-crud",
+    "title": "REST API — ViewSet და Router",
+    "subtitle": "CRUD endpoints, pagination და filtering",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [
+      "django-rest-serializer"
+    ],
+    "objectives": [
+      "რესურსის მოქმედებების ჯგუფი",
+      "API მისამართების გენერატორი",
+      "შედეგების გვერდებად გაყოფა"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "ModelViewSet list, retrieve, create, update, partial_update და destroy მოქმედებებს უზრუნველყოფს. Router URL-ებს ქმნის. IsAuthenticated აუცილებელია, ხოლო get_queryset უნდა იყოს მხოლოდ request.user-ის ჩანაწერები; perform_create owner-ს სერვერზე განსაზღვრავს.",
+          "tasks/api.py შექმენი; config/urls.py-ში დაამატე path(\"api/\", include(router.urls)), router=DefaultRouter(); router.register(\"tasks\", TaskViewSet, basename=\"task\"). დაამატე django_filters-ის გარეშე მარტივი filter status query parameter-ით მოგვიანებით."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "DRF settings-ში DEFAULT_PAGINATION_CLASS=\"rest_framework.pagination.PageNumberPagination\", PAGE_SIZE=20. API პასუხები გვერდებად გაიყოფა. ordering სტაბილურია id-ით."
+        ],
+        "code": "from rest_framework import viewsets\nfrom rest_framework.permissions import IsAuthenticated\nfrom .models import Task\nfrom .serializers import TaskSerializer\n\nclass TaskViewSet(viewsets.ModelViewSet):\n    serializer_class = TaskSerializer\n    permission_classes = [IsAuthenticated]\n    def get_queryset(self):\n        return Task.objects.filter(owner=self.request.user).order_by(\"id\")\n    def perform_create(self, serializer):\n        serializer.save(owner=self.request.user)",
+        "output": "GET /api/tasks/ → ავტორიზებული მომხმარებლის დავალებები; POST → 201",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "ViewSet",
+        "რესურსის მოქმედებების ჯგუფი"
+      ],
+      [
+        "Router",
+        "API მისამართების გენერატორი"
+      ],
+      [
+        "Pagination",
+        "შედეგების გვერდებად გაყოფა"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "ViewSet",
+        "q": "perform_create owner საიდან მოდის?",
+        "options": [
+          "query string-იდან",
+          "request.user",
+          "serializer-ის საჯარო owner ველიდან"
+        ],
+        "answer": 1,
+        "why": "სერვერი ამოწმებს ავტორიზებულ იდენტობას."
+      },
+      {
+        "tag": "Router",
+        "q": "PATCH რას აკეთებს?",
+        "options": [
+          "ყოველთვის წაშლას",
+          "მხოლოდ list-ს",
+          "ნაწილობრივ განახლებას"
+        ],
+        "answer": 2,
+        "why": "PATCH ნაწილობრივ ცვლის რესურსს."
+      },
+      {
+        "tag": "Pagination",
+        "q": "pagination რატომ გვჭირდება?",
+        "options": [
+          "დიდი პასუხების შესამცირებლად",
+          "მხოლოდ CSS-ისთვის",
+          "პაროლის შესანახად"
+        ],
+        "answer": 0,
+        "why": "Pagination მონაცემებს მართვად ნაწილებად აბრუნებს."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "დაამატე ?done=true ან ?done=false ფილტრი get_queryset-ში.",
+      "starter": "",
+      "solution": "def get_queryset(self):\n    qs = Task.objects.filter(owner=self.request.user).order_by(\"id\")\n    done = self.request.query_params.get(\"done\")\n    if done in (\"true\", \"false\"):\n        qs = qs.filter(done=(done == \"true\"))\n    return qs",
+      "type": "external",
+      "expectedOutput": "GET /api/tasks/?done=true → მხოლოდ შესრულებული დავალებები."
+    },
+    "source": "https://www.django-rest-framework.org/api-guide/viewsets/",
+    "module": 3,
+    "language": "Python 3"
+  },
+  {
+    "slug": "django-auth-permissions",
+    "title": "Authentication და Authorization",
+    "subtitle": "Session, Token და ობიექტის უფლებები",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [
+      "django-rest-crud"
+    ],
+    "objectives": [
+      "ვინ არის მომხმარებელი",
+      "რის უფლება აქვს",
+      "ავტორიზაციის დამადასტურებელი მნიშვნელობა"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "Authentication ადგენს იდენტობას, authorization — ნებადართულ მოქმედებას. DRF SessionAuthentication ბრაუზერის cookie სესიას იყენებს და unsafe მეთოდებზე CSRF დაცვას მოითხოვს. TokenAuthentication HTTP Authorization: Token ... header-ს იყენებს; მხოლოდ HTTPS-ზე.",
+          "სასწავლო API-სთვის დაამატე rest_framework.authtoken INSTALLED_APPS-ში, migrate. config/urls.py-ში დაამატე path(\"api/token/\", obtain_auth_token) შესაბამისი import-ით. რეალურ სისტემაში login-ს rate limiting და token rotation/expiry სტრატეგია სჭირდება; DRF-ის მარტივი token თავისით არ იწურება."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "TokenAuthentication და SessionAuthentication შეიძლება დაეთანხმონ სხვადასხვა კლიენტს. IsAuthenticated მარტო ownership-ს არ უზრუნველყოფს — ამიტომ get_queryset ისევ owner-ითაა გაფილტრული."
+        ],
+        "code": "# config/settings.py\nREST_FRAMEWORK = {\n    \"DEFAULT_AUTHENTICATION_CLASSES\": [\n        \"rest_framework.authentication.TokenAuthentication\",\n        \"rest_framework.authentication.SessionAuthentication\",\n    ],\n    \"DEFAULT_PAGINATION_CLASS\": \"rest_framework.pagination.PageNumberPagination\",\n    \"PAGE_SIZE\": 20,\n}",
+        "output": "არაავტორიზებული API მოთხოვნა → 401 (TokenAuthentication პირველია)",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "Authentication",
+        "ვინ არის მომხმარებელი"
+      ],
+      [
+        "Authorization",
+        "რის უფლება აქვს"
+      ],
+      [
+        "Token",
+        "ავტორიზაციის დამადასტურებელი მნიშვნელობა"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "Authentication",
+        "q": "Authentication რას ადგენს?",
+        "options": [
+          "მხოლოდ რომელ სვეტს კითხულობს",
+          "ბაზის ტიპს",
+          "ვინ არის მომხმარებელი"
+        ],
+        "answer": 2,
+        "why": "იდენტობა და უფლებები სხვადასხვა საკითხია."
+      },
+      {
+        "tag": "Authorization",
+        "q": "IsAuthenticated მარტო ownership-ს ამოწმებს?",
+        "options": [
+          "არა",
+          "კი",
+          "მხოლოდ GET-ზე"
+        ],
+        "answer": 0,
+        "why": "ობიექტის იზოლაცია დამატებით საჭიროა."
+      },
+      {
+        "tag": "Token",
+        "q": "Token რა კავშირზე უნდა გაიგზავნოს production-ში?",
+        "options": [
+          "დაუშიფრავ HTTP-ზე",
+          "HTTPS",
+          "FTP-ზე"
+        ],
+        "answer": 1,
+        "why": "TLS token-ს გზაში იცავს."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "სხვა მომხმარებლის id-ზე GET-ით დარწმუნდი, რომ შენი token ვერ კითხულობს მის დავალებას. გამოიყენე ტესტური token გარემოს ცვლადში.",
+      "starter": "",
+      "solution": "curl -i -H \"Authorization: Token $TASK_TOKEN\" http://127.0.0.1:8000/api/tasks/999999/",
+      "type": "external",
+      "expectedOutput": "404 Not Found, თუ id არ არსებობს ან სხვა მომხმარებლისაა."
+    },
+    "source": "https://www.django-rest-framework.org/api-guide/authentication/",
+    "module": 3,
+    "language": "Python 3"
+  },
+  {
+    "slug": "django-testing",
+    "title": "Backend API ტესტირება",
+    "subtitle": "TestCase, APITestCase და ownership",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [
+      "django-auth-permissions"
+    ],
+    "objectives": [
+      "ცალკეული ფუნქციის ტესტი",
+      "კომპონენტების ერთობლივი ტესტი",
+      "მოსალოდნელი პირობის შემოწმება"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "ტესტი წინაპირობებს ქმნის, მოქმედებას ასრულებს და შედეგს ადარებს. Django test runner ცალკე სატესტო ბაზას ქმნის. production ბაზა ტესტისთვის არ გამოიყენო; PostgreSQL role-ს სატესტო ბაზის შექმნის უფლებაც შეიძლება დასჭირდეს.",
+          "DRF APITestCase APIClient-ს გაძლევს. force_authenticate კონკრეტული user-ის იდენტობას აყენებს ტესტში; ეს token login-ის ტესტს არ ცვლის. დაიწყე წარმატებული ქეისით, შემდეგ უარყოფითი — სხვა მომხმარებლის რესურსი, ცარიელი title, არაავტორიზებული მოთხოვნა."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "შექმენი tasks/tests.py და გაუშვი python manage.py test tasks."
+        ],
+        "code": "from django.contrib.auth import get_user_model\nfrom rest_framework.test import APITestCase\nfrom .models import Task\n\nclass TaskAPITests(APITestCase):\n    def test_other_user_task_is_hidden(self):\n        User = get_user_model()\n        ana = User.objects.create_user(username=\"ana\")\n        gio = User.objects.create_user(username=\"gio\")\n        task = Task.objects.create(owner=gio, title=\"Private\")\n        self.client.force_authenticate(user=ana)\n        response = self.client.get(f\"/api/tasks/{task.pk}/\")\n        self.assertEqual(response.status_code, 404)",
+        "output": "Ran 1 test ... OK",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "Unit test",
+        "ცალკეული ფუნქციის ტესტი"
+      ],
+      [
+        "Integration test",
+        "კომპონენტების ერთობლივი ტესტი"
+      ],
+      [
+        "Assertion",
+        "მოსალოდნელი პირობის შემოწმება"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "Unit test",
+        "q": "ტესტმა რომელი ბაზა უნდა გამოიყენოს?",
+        "options": [
+          "ცალკე სატესტო ბაზა",
+          "production",
+          "მომხმარებლის პირადი ბაზა"
+        ],
+        "answer": 0,
+        "why": "ტესტი მონაცემებს ქმნის და წმენდს."
+      },
+      {
+        "tag": "Integration test",
+        "q": "assertEqual რას ამოწმებს?",
+        "options": [
+          "მხოლოდ ტიპს",
+          "ორი მნიშვნელობის ტოლობას",
+          "URL routes-ს ავტომატურად"
+        ],
+        "answer": 1,
+        "why": "assertion მოსალოდნელ შედეგს ადარებს."
+      },
+      {
+        "tag": "Assertion",
+        "q": "ownership-ის უარყოფითი ტესტი რატომაა საჭირო?",
+        "options": [
+          "მხოლოდ სისწრაფისთვის",
+          "CSS-ისთვის",
+          "სხვა მომხმარებლის მონაცემზე წვდომის გამოსარიცხად"
+        ],
+        "answer": 2,
+        "why": "მონაცემის იზოლაცია უსაფრთხოების კრიტიკული პირობაა."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "დაამატე ტესტი: ავტორიზებულმა მომხმარებელმა ცარიელი title-ით POST მიიღოს 400.",
+      "starter": "",
+      "solution": "# TaskAPITests კლასში\ndef test_empty_title_rejected(self):\n    user = get_user_model().objects.create_user(username=\"ana\")\n    self.client.force_authenticate(user=user)\n    response = self.client.post(\"/api/tasks/\", {\"title\": \"\"}, format=\"json\")\n    self.assertEqual(response.status_code, 400)",
+      "type": "external",
+      "expectedOutput": "Ran 2 tests ... OK"
+    },
+    "source": "https://www.django-rest-framework.org/api-guide/testing/",
+    "module": 4,
+    "language": "Python 3"
+  },
+  {
+    "slug": "django-security",
+    "title": "Django უსაფრთხოება და Performance",
+    "subtitle": "CSRF, XSS, CORS, secrets, N+1",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [
+      "django-testing"
+    ],
+    "objectives": [
+      "ბრაუზერის საიტთაშორისი წვდომის წესები",
+      "ბრაუზერში მავნე სკრიპტის შეტანა",
+      "მინიმალური უფლებები"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "Django templates ნაგულისხმევად escape-ს აკეთებს; არ გამოიყენო safe მომხმარებლის დაუმუშავებელ HTML-ზე. CSRF session-cookie მოთხოვნებს იცავს. CORS ბრაუზერის პოლიტიკაა, ავტორიზაციის შემცვლელი არაა; თუ ცალკე frontend გაქვს, django-cors-headers-ში კონკრეტული origin მიუთითე.",
+          "Production-ში DEBUG=False, SECRET_KEY გარემოდან, ALLOWED_HOSTS კონკრეტული hostname-ებით. Secure cookies და HTTPS; reverse proxy header-ს მხოლოდ სანდო proxy-ის პირობებში ენდე. log-ში token ან password არ ჩაიწეროს."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "settings-ის production ვარიანტში ქვემოთ ზუსტი env მნიშვნელობები გამოიყენე. python manage.py check --deploy გაჩვენებს დარჩენილ პრობლემებს; არ ჩაახშო გაფრთხილებები გაუმართლებლად."
+        ],
+        "code": "import os\nDEBUG = False\nSECRET_KEY = os.environ[\"DJANGO_SECRET_KEY\"]\nALLOWED_HOSTS = [os.environ[\"DJANGO_HOST\"]]\nSESSION_COOKIE_SECURE = True\nCSRF_COOKIE_SECURE = True\nSECURE_SSL_REDIRECT = True",
+        "output": "Production HTTPS host-ზე; deploy check უნდა გადაიხედოს.",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "CORS",
+        "ბრაუზერის საიტთაშორისი წვდომის წესები"
+      ],
+      [
+        "XSS",
+        "ბრაუზერში მავნე სკრიპტის შეტანა"
+      ],
+      [
+        "Least privilege",
+        "მინიმალური უფლებები"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "CORS",
+        "q": "CORS ავტორიზაციაა?",
+        "options": [
+          "კი",
+          "არა",
+          "მხოლოდ POST-ისას"
+        ],
+        "answer": 1,
+        "why": "CORS ბრაუზერის cross-origin წესია."
+      },
+      {
+        "tag": "XSS",
+        "q": "DEBUG production-ში?",
+        "options": [
+          "True",
+          "ყოველთვის None",
+          "False"
+        ],
+        "answer": 2,
+        "why": "DEBUG მგრძნობიარე დეტალებს აჩვენებს."
+      },
+      {
+        "tag": "Least privilege",
+        "q": "SECRET_KEY სად ინახება?",
+        "options": [
+          "გარემოს საიდუმლოში",
+          "public GitHub-ში",
+          "JavaScript bundle-ში"
+        ],
+        "answer": 0,
+        "why": "SECRET_KEY კონფიდენციალურია."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "ჩამოწერე production checklist და გაუშვი check --deploy სწორად კონფიგურირებულ გარემოში.",
+      "starter": "",
+      "solution": "python manage.py check --deploy",
+      "type": "external",
+      "expectedOutput": "გაფრთხილებები გაანალიზე; დაუცველი პარამეტრები გაასწორე."
+    },
+    "source": "https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/",
+    "module": 4,
+    "language": "Python 3"
+  },
+  {
+    "slug": "django-capstone",
+    "title": "საბოლოო Backend პროექტი — Task API",
+    "subtitle": "მომხმარებლის იზოლაცია, CRUD, PostgreSQL, ტესტები",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [
+      "django-security"
+    ],
+    "objectives": [
+      "მიღების კრიტერიუმები",
+      "API-ის მოთხოვნა და პასუხი",
+      "ძველი ფუნქციის დაზიანება"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "ამ პროექტში გააერთიანე Django, PostgreSQL და DRF. მოთხოვნები: Task title, done, owner, created_at; token login; GET/POST /api/tasks/, GET/PATCH/DELETE /api/tasks/<id>/; pagination და done ფილტრი. თითო მომხმარებელი მხოლოდ საკუთარ Task-ს ხედავს.",
+          "Acceptance criteria: შექმნა 201; ცარიელი title 400; არაავტორიზებული 401; სხვისი ჩანაწერი 404; PATCH done true; DELETE 204. დაამატე README ინსტალაციით, გარემოს ცვლადების სახელებით, migrate და test ბრძანებებით. საიდუმლო არ შეიტანო. ორივე მომხმარებლით გამოცადე."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "ქვემოთ ერთი end-to-end ტესტი API CRUD-ს ამოწმებს. დაამატე tasks/tests.py-ში. პროექტი დასრულებულია მხოლოდ მაშინ, როცა სხვა ტესტებიც გაივლის და კოდის ახსნა შეგიძლია."
+        ],
+        "code": "from django.contrib.auth import get_user_model\nfrom rest_framework.test import APITestCase\n\nclass TaskFlowTests(APITestCase):\n    def test_task_flow(self):\n        user = get_user_model().objects.create_user(username=\"student\")\n        self.client.force_authenticate(user=user)\n        created = self.client.post(\"/api/tasks/\", {\"title\":\"Ship API\"}, format=\"json\")\n        self.assertEqual(created.status_code, 201)\n        url = f\"/api/tasks/{created.data['id']}/\"\n        updated = self.client.patch(url, {\"done\":True}, format=\"json\")\n        self.assertEqual(updated.status_code, 200)\n        self.assertTrue(updated.data[\"done\"])\n        self.assertEqual(self.client.delete(url).status_code, 204)\n        self.assertEqual(self.client.get(url).status_code, 404)",
+        "output": "python manage.py test → OK",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "Acceptance criteria",
+        "მიღების კრიტერიუმები"
+      ],
+      [
+        "API contract",
+        "API-ის მოთხოვნა და პასუხი"
+      ],
+      [
+        "Regression",
+        "ძველი ფუნქციის დაზიანება"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "Acceptance criteria",
+        "q": "API შექმნის სწორი status?",
+        "options": [
+          "200 ყოველთვის",
+          "404",
+          "201"
+        ],
+        "answer": 2,
+        "why": "201 რესურსის შექმნას აღნიშნავს."
+      },
+      {
+        "tag": "API contract",
+        "q": "DELETE წარმატებული და body გარეშე?",
+        "options": [
+          "204",
+          "500",
+          "401"
+        ],
+        "answer": 0,
+        "why": "204 No Content წარმატებაა ცარიელი პასუხით."
+      },
+      {
+        "tag": "Regression",
+        "q": "პროექტში რა უნდა იყოს regression ტესტი?",
+        "options": [
+          "მხოლოდ ლოგო",
+          "წინა ფუნქციების ავტომატური შემოწმება",
+          "მხოლოდ README"
+        ],
+        "answer": 1,
+        "why": "ტესტი ცვლილების შემდეგ ძველი ქცევის დაცვას ამოწმებს."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "დაამატე GET list-ზე ორი მომხმარებლის ტესტი, მხოლოდ საკუთარი ჩანაწერი უნდა ჩანდეს; pagination ჩართულია.",
+      "starter": "",
+      "solution": "# TaskFlowTests კლასში\ndef test_list_is_private(self):\n    from tasks.models import Task\n    User = get_user_model()\n    a = User.objects.create_user(username=\"a\")\n    b = User.objects.create_user(username=\"b\")\n    Task.objects.create(owner=a, title=\"Mine\")\n    Task.objects.create(owner=b, title=\"Private\")\n    self.client.force_authenticate(user=a)\n    response = self.client.get(\"/api/tasks/\")\n    self.assertEqual(response.status_code, 200)\n    self.assertEqual([x[\"title\"] for x in response.data[\"results\"]], [\"Mine\"])",
+      "type": "external",
+      "expectedOutput": "OK — list-ში მხოლოდ Mine"
+    },
+    "source": "https://www.django-rest-framework.org/api-guide/testing/",
+    "module": 4,
+    "language": "Python 3"
+  }
+]

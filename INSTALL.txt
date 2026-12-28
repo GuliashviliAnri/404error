@@ -1,21 +1,7 @@
-404error — მხოლოდ Pyodide-ის ლოკალური ჩატვირთვის შესწორება
-
-გადაიტანე ZIP-ის package.json, public/python-practice-worker.js,
-src/components/lesson-checkpoint.tsx და scripts/setup-pyodide.mjs
-შენს მიმდინარე 404error პროექტში, ზუსტად იმავე საქაღალდეებში.
-
-VS Code Terminal-ში პროექტის ძირიდან:
-  npm install
-  npm run setup:python
-  npm run dev
-
-თუ npm run dev უკვე გაშვებულია, Ctrl+C-ით გააჩერე და ხელახლა გაუშვი.
-ბრაუზერში გადაამოწმე: http://localhost:3000/pyodide/pyodide.js
-(უნდა დაიტვირთოს JS ფაილი, და არა 404 გვერდი.)
-
-შეამოწმე print("Hello")-ის გაშვება.
-
-შენიშვნა: package.json-ის ცვლილების შემდეგ npm install განაახლებს package-lock.json-ს.
-შემდგომში Git-ზე commit-ისას ორივე ფაილი შეინახე.
-
-ეს პატჩი არ ეხება გაკვეთილის ტექსტებს, ფერებსა და Roadmap-ს.
+404error — ლოკალურად გაშვება
+1. ახალ საქაღალდეში ამოარქივე სრული ZIP.
+2. ძველი პროექტიდან დააკოპირე .env.local (Mac-ზე დამალული ფაილები Cmd+Shift+.).
+3. Node.js 22.19+; ტერმინალში npm ci
+4. npm run dev -- --hostname 127.0.0.1
+5. გახსენი http://127.0.0.1:3000/courses
+Cloudflare Workers-ის ინსტრუქცია README.md-შია.

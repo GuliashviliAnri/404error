@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
-import {publicExamQuestions} from '@/lib/exam';
+import {getPublicExamQuestions} from '@/lib/exam';
+import {getCurriculum} from '@/lib/backend-courses';
 import PythonFinalExam from '@/components/python-final-exam';
 export default async function Exam({params}:{params:Promise<{slug:string}>}){
- const {slug}=await params;if(slug!=='python-basics')notFound();
- return <main className="container page"><Link className="back" href="/courses/python-basics">← Python-ის კურსი</Link><div className="page-title"><span className="kicker">Python Fundamentals</span><h1>შემაჯამებელი გამოცდა</h1><p>კითხვები ეხება ყველა გამოქვეყნებულ Python გაკვეთილს. კოდის პრაქტიკული შეფასება ჯერ თითოეული გაკვეთილის ბოლოშია.</p></div><PythonFinalExam questions={publicExamQuestions}/></main>;
+ const {slug}=await params;const course=getCurriculum(slug);if(!course)notFound();
+ return <main className="container page"><Link className="back" href={`/courses/${slug}`}>← {course.label}</Link><div className="page-title"><span className="kicker">{course.label}</span><h1>შემაჯამებელი გამოცდა</h1><p>კითხვები ეხება კურსის ყველა გამოქვეყნებულ გაკვეთილს. კოდის პრაქტიკული შეფასება ჯერ თითოეული გაკვეთილის ბოლოშია.</p></div><PythonFinalExam key={slug} questions={getPublicExamQuestions(slug)} courseSlug={slug} courseLabel={course.label}/></main>;
 }

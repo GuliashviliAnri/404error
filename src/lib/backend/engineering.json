@@ -1,0 +1,760 @@
+[
+  {
+    "slug": "eng-terminal-git",
+    "title": "Git და Terminal",
+    "subtitle": "repository, commit და history",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [],
+    "objectives": [
+      "ვერსიების საცავი",
+      "ცვლილებების დაფიქსირებული მდგომარეობა",
+      "კომიტისთვის მონიშნული ცვლილება"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "Git კოდის ისტორიას ინახავს. git status აჩვენებს ცვლილებებს, git diff — დაუმატებელ განსხვავებებს, git diff --staged — კომიტისთვის მომზადებულს. macOS/Windows (Git Bash ან PowerShell) ტერმინალში git --version შეამოწმე.",
+          "ახალ სასწავლო საქაღალდეში git init. შექმენი .gitignore: .venv/, __pycache__/, .env, .env.*, db.sqlite3 (მაგალითის .env.example შეიძლება გამონაკლისად), node_modules/ თუ საჭიროა. git add კონკრეტულ ფაილზე, შემდეგ commit. პაროლები არასოდეს არ დაამატო."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "ჩაწერე README.md-ში პროექტის მოკლე აღწერა და შემდეგ კომიტი შექმენი. რეალურ რეპოზე git init თავიდან არ გამოიყენო თუ .git უკვე არსებობს."
+        ],
+        "code": "git init\ngit status\ngit add README.md .gitignore\ngit diff --staged\ngit commit -m \"Initialize task API project\"\ngit log --oneline",
+        "output": "ერთი კომიტი ჩანს git log-ში (hash განსხვავდება).",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "Repository",
+        "ვერსიების საცავი"
+      ],
+      [
+        "Commit",
+        "ცვლილებების დაფიქსირებული მდგომარეობა"
+      ],
+      [
+        "Staging",
+        "კომიტისთვის მონიშნული ცვლილება"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "Repository",
+        "q": "git add რას აკეთებს?",
+        "options": [
+          "staging-ში ამზადებს ცვლილებას",
+          "GitHub-ზე ტვირთავს",
+          "ბაზას ქმნის"
+        ],
+        "answer": 0,
+        "why": "add კომიტის მომზადებაა."
+      },
+      {
+        "tag": "Commit",
+        "q": "git diff --staged რას აჩვენებს?",
+        "options": [
+          "ყველა branch-ს",
+          "კომიტისთვის მონიშნულ განსხვავებას",
+          "password-ს"
+        ],
+        "answer": 1,
+        "why": "staged diff მომზადებულ ცვლილებებს აჩვენებს."
+      },
+      {
+        "tag": "Staging",
+        "q": "env საიდუმლო უნდა დაკომიტდეს?",
+        "options": [
+          "კი",
+          "მხოლოდ private repo-ში ყოველთვის",
+          "არა"
+        ],
+        "answer": 2,
+        "why": "repo-ში საიდუმლო არ უნდა იყოს."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "README-ში დაამატე გაშვების ინსტრუქცია და შექმენი ცალკე კომიტი; ჯერ diff შეამოწმე.",
+      "starter": "",
+      "solution": "git diff\ngit add README.md\ngit diff --staged\ngit commit -m \"Document local setup\"\ngit status",
+      "type": "external",
+      "expectedOutput": "working tree clean"
+    },
+    "source": "https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository",
+    "module": 1,
+    "language": "Terminal"
+  },
+  {
+    "slug": "eng-branches",
+    "title": "Branches, GitHub და Pull Requests",
+    "subtitle": "თანამშრომლობა და კონფლიქტები",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [
+      "eng-terminal-git"
+    ],
+    "objectives": [
+      "ცვლილებების დამოუკიდებელი ხაზი",
+      "ცვლილებების განხილვის მოთხოვნა",
+      "ურთიერთგამომრიცხავი ცვლილებები"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "Branch ფუნქციაზე დამოუკიდებლად მუშაობის საშუალებას გაძლევს. git switch -c feature/tasks ქმნის და გადადის branch-ზე. git fetch იღებს remote-ის ინფორმაციას; git pull აერთიანებს მიმდინარე branch-ს upstream-თან. სანამ merge გააკეთებ, შეამოწმე status.",
+          "GitHub-ზე შექმენი ცარიელი repo, git remote add origin <URL> მხოლოდ თუ origin არ არსებობს. git push -u origin feature/tasks; გახსენი Pull Request, აღწერე ცვლილება და ტესტები. main-ში merge მიმოხილვის შემდეგ."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "კონფლიქტის დროს git status აჩვენებს ფაილებს; გახსენი, შეარჩიე სწორი გაერთიანებული ტექსტი, ამოშალე <<<<<<< / ======= / >>>>>>>, ტესტები გაუშვი და git add; git merge --continue. თუ შეწყვეტა გინდა git merge --abort. არ გამოიყენო დაუფიქრებელი reset --hard ან force push."
+        ],
+        "code": "git switch -c feature/tasks\ngit add README.md\ngit commit -m \"Describe task endpoints\"\ngit push -u origin feature/tasks",
+        "output": "GitHub-ზე feature/tasks branch მზადაა PR-ისთვის.",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "Branch",
+        "ცვლილებების დამოუკიდებელი ხაზი"
+      ],
+      [
+        "Pull request",
+        "ცვლილებების განხილვის მოთხოვნა"
+      ],
+      [
+        "Merge conflict",
+        "ურთიერთგამომრიცხავი ცვლილებები"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "Branch",
+        "q": "branch რისთვისაა?",
+        "options": [
+          "მონაცემთა ბაზის პაროლის შესანახად",
+          "დამოუკიდებელი ცვლილებებისთვის",
+          "მხოლოდ ფაილის წასაშლელად"
+        ],
+        "answer": 1,
+        "why": "branch დამოუკიდებელი ისტორიით მუშაობის საშუალებას იძლევა."
+      },
+      {
+        "tag": "Pull request",
+        "q": "კონფლიქტისას რას აკეთებ?",
+        "options": [
+          "ყოველთვის ყველა ფაილს შლი",
+          "force push",
+          "შინაარსს სწორად აერთიანებ და ტესტავ"
+        ],
+        "answer": 2,
+        "why": "კონფლიქტს გააზრებული გაერთიანება სჭირდება."
+      },
+      {
+        "tag": "Merge conflict",
+        "q": "PR რას იძლევა?",
+        "options": [
+          "ცვლილების განხილვას",
+          "local database-ს",
+          "სერვერის პაროლს"
+        ],
+        "answer": 0,
+        "why": "Pull request review-ს და შემოწმებებს საშუალებას აძლევს."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "ლოკალურად შექმენი feature/docs branch, გააკეთე ცვლილება, diff და commit; დაბრუნდი main-ზე მხოლოდ სუფთა working tree-ით.",
+      "starter": "",
+      "solution": "git switch -c feature/docs\n# README.md შეცვალე\ngit add README.md\ngit commit -m \"Improve documentation\"\ngit switch main",
+      "type": "external",
+      "expectedOutput": "main-ზე გადახვალ; feature/docs კომიტი შენარჩუნებულია."
+    },
+    "source": "https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging",
+    "module": 1,
+    "language": "Terminal"
+  },
+  {
+    "slug": "eng-dependencies",
+    "title": "დამოკიდებულებები, Environment და Configuration",
+    "subtitle": "requirements.txt, .env.example, Debug",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [
+      "eng-branches"
+    ],
+    "objectives": [
+      "გარე პაკეტი",
+      "ვერსიის დაფიქსირება",
+      "კონფიდენციალური პარამეტრი"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "სუფთა virtualenv-ში pip freeze > requirements.txt ქმნის დაყენებული ვერსიების სიას. სხვა გარემოში pip install -r requirements.txt. პერიოდულად განაახლე უსაფრთხოების პატჩები და გაუშვი ტესტები; განახლების შემდეგ ახალი lock/requirements შეინახე.",
+          ".env.example-ში მხოლოდ სახელები და უსაფრთხო placeholder-ები ჩაწერე; რეალური .env არ უნდა დაკომიტდეს. Python os.environ ცვლადებს კითხულობს, .env ავტომატურად არ იტვირთება თუ სპეციალური loader არ გამოიყენე."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "პროექტის README-ში ჩამოწერე Python-ის ვერსია, venv, dependencies, DB variables, migrate, test, runserver. ახალ გარემოში ინსტრუქციით გაშვება დამოუკიდებლად უნდა იყოს შესაძლებელი."
+        ],
+        "code": "python -m pip freeze > requirements.txt\npython -m pip check\npython manage.py check",
+        "output": "No broken requirements found.\nSystem check identified no issues...",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "Dependency",
+        "გარე პაკეტი"
+      ],
+      [
+        "Version pin",
+        "ვერსიის დაფიქსირება"
+      ],
+      [
+        "Secret",
+        "კონფიდენციალური პარამეტრი"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "Dependency",
+        "q": "pip freeze რას ინახავს?",
+        "options": [
+          "ყველა გარემოს საიდუმლოს",
+          "SQL რიგებს",
+          "დაყენებული პაკეტების ვერსიებს"
+        ],
+        "answer": 2,
+        "why": "freeze reproducible dependency სიას ქმნის."
+      },
+      {
+        "tag": "Version pin",
+        "q": ".env.example-ში უნდა იყოს რეალური პაროლი?",
+        "options": [
+          "არა",
+          "კი",
+          "მხოლოდ DEBUG=False-ზე"
+        ],
+        "answer": 0,
+        "why": "მაგალითი მხოლოდ სტრუქტურას აჩვენებს."
+      },
+      {
+        "tag": "Secret",
+        "q": "pip check რას ამოწმებს?",
+        "options": [
+          "API ownership-ს",
+          "დამოკიდებულებების კონფლიქტებს",
+          "Django migrations-ს"
+        ],
+        "answer": 1,
+        "why": "pip check პაკეტების მოთხოვნების შესაბამისობას ამოწმებს."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "ახალ ცარიელ virtualenv-ში დააყენე requirements და შეამოწმე dependencies.",
+      "starter": "",
+      "solution": "python -m pip install -r requirements.txt\npython -m pip check",
+      "type": "external",
+      "expectedOutput": "No broken requirements found."
+    },
+    "source": "https://docs.python.org/3/tutorial/venv.html",
+    "module": 1,
+    "language": "Terminal"
+  },
+  {
+    "slug": "eng-tests-ci",
+    "title": "CI და კოდის ხარისხი",
+    "subtitle": "GitHub Actions, lint და ავტომატური ტესტები",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [
+      "eng-dependencies"
+    ],
+    "objectives": [
+      "ცვლილებების ავტომატური შემოწმება",
+      "CI ნაბიჯების აღწერა",
+      "სტატიკური შემოწმება"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "CI ყოველი push/PR-ზე ტესტებს უშვებს. შეცდომის შემთხვევაში merge გადადე სანამ მიზეზს გაასწორებ. Ruff-ის მსგავსი linter კოდის სტილისა და შეცდომების ნაწილს პოულობს; ტესტებს არ ცვლის.",
+          "Task პროექტისთვის CI-ში გამოიყენე დამოუკიდებელი სატესტო ბაზა. ქვემოთ GitHub Actions მაგალითი იყენებს PostgreSQL service-ს; სატესტო პაროლი მხოლოდ ამ დროებითი service-ს ეკუთვნის. .github/workflows/test.yml-ში შეინახე. requirements.txt-ში Django, DRF, psycopg უნდა შედიოდეს."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "გატესტე ცარიელი clone-იც; production გარემოს გასაღებები CI კონფიგურაციაში არ ჩაწერო."
+        ],
+        "code": "name: Backend tests\non: [push, pull_request]\njobs:\n  tests:\n    runs-on: ubuntu-latest\n    services:\n      postgres:\n        image: postgres:16\n        env:\n          POSTGRES_USER: student\n          POSTGRES_PASSWORD: test-only\n          POSTGRES_DB: taskdb\n        ports: [\"5432:5432\"]\n        options: >-\n          --health-cmd \"pg_isready -U student\"\n          --health-interval 10s --health-timeout 5s\n          --health-retries 5\n    env:\n      DB_NAME: taskdb\n      DB_USER: student\n      DB_PASSWORD: test-only\n      DB_HOST: 127.0.0.1\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.12'\n      - run: pip install -r requirements.txt\n      - run: python manage.py test",
+        "output": "GitHub Actions → Backend tests: success თუ ყველა ტესტი გაივლის.",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "CI",
+        "ცვლილებების ავტომატური შემოწმება"
+      ],
+      [
+        "Workflow",
+        "CI ნაბიჯების აღწერა"
+      ],
+      [
+        "Lint",
+        "სტატიკური შემოწმება"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "CI",
+        "q": "CI როდის მუშაობს ამ workflow-ში?",
+        "options": [
+          "push და pull_request-ზე",
+          "მხოლოდ პაროლის შეცვლისას",
+          "მხოლოდ ლოკალურად"
+        ],
+        "answer": 0,
+        "why": "on განსაზღვრავს trigger-ებს."
+      },
+      {
+        "tag": "Workflow",
+        "q": "Lint ცვლის ტესტებს?",
+        "options": [
+          "კი",
+          "არა",
+          "მხოლოდ Python-ში"
+        ],
+        "answer": 1,
+        "why": "Lint და ტესტები განსხვავებულ შეცდომებს იჭერენ."
+      },
+      {
+        "tag": "Lint",
+        "q": "CI ბაზა როგორი უნდა იყოს?",
+        "options": [
+          "production",
+          "მომხმარებლის რეალური მონაცემებით",
+          "იზოლირებული სატესტო"
+        ],
+        "answer": 2,
+        "why": "CI-მ რეალურ მონაცემებზე გავლენა არ უნდა მოახდინოს."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "ლოკალურად გაუშვი იგივე ტესტები და დაამატე ერთი regression ტესტი.",
+      "starter": "",
+      "solution": "python manage.py test",
+      "type": "external",
+      "expectedOutput": "OK"
+    },
+    "source": "https://docs.github.com/en/actions",
+    "module": 2,
+    "language": "YAML"
+  },
+  {
+    "slug": "eng-docker",
+    "title": "Docker — Backend კონტეინერი",
+    "subtitle": "Image, container, volumes და network",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [
+      "eng-tests-ci"
+    ],
+    "objectives": [
+      "გაშვების შაბლონი",
+      "გაშვებული იზოლირებული პროცესი",
+      "მდგრადი საცავი"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "Docker პროექტის runtime-ს და დამოკიდებულებებს ერთ image-ში აერთიანებს. Container image-ის გაშვებული ინსტანციაა. მონაცემთა ბაზა ცალკე service-ად გამოიყენე; volume PostgreSQL მონაცემების შესანარჩუნებლად. კონტეინერში localhost თვითონ კონტეინერია, სხვა სერვისის სახელი network-ით გამოიყენება.",
+          "Docker Desktop macOS/Windows-ზე ან Docker Engine Linux-ზე. შექმენი .dockerignore (.git, .venv, .env*, __pycache__, db.sqlite3). Dockerfile-ში requirements ჯერ გადაიტანე, შემდეგ პროექტი. Gunicorn დაამატე requirements-ში. ეს WSGI სერვერია Linux კონტეინერზე."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "მაგალითი აპის image-ს ქმნის. ბაზის env ცალკე მიაწოდე --env-file-ით; DB_HOST უნდა იყოს ხელმისაწვდომი PostgreSQL host. migration ერთჯერადად გაშვებული ბრძანებით გამოიყენე."
+        ],
+        "code": "FROM python:3.12-slim\nWORKDIR /app\nENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --create-home appuser\nUSER appuser\nEXPOSE 8000\nCMD [\"gunicorn\", \"config.wsgi:application\", \"--bind\", \"0.0.0.0:8000\"]",
+        "output": "docker build -t task-api . → image წარმატებით აიგება.",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "Image",
+        "გაშვების შაბლონი"
+      ],
+      [
+        "Container",
+        "გაშვებული იზოლირებული პროცესი"
+      ],
+      [
+        "Volume",
+        "მდგრადი საცავი"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "Image",
+        "q": "image და container განსხვავება?",
+        "options": [
+          "ერთიდაიგივეა",
+          "image შაბლონია, container გაშვებული ინსტანცია",
+          "container მხოლოდ SQL ფაილია"
+        ],
+        "answer": 1,
+        "why": "image runtime-ის შაბლონია."
+      },
+      {
+        "tag": "Container",
+        "q": "volume რისთვისაა?",
+        "options": [
+          "CSS-ისთვის",
+          "token-ის საჯაროდ გასაგზავნად",
+          "მონაცემების შესანარჩუნებლად"
+        ],
+        "answer": 2,
+        "why": "volume container-ის სიცოცხლის მიღმა ინახავს მონაცემებს."
+      },
+      {
+        "tag": "Volume",
+        "q": "Gunicorn რისთვისაა?",
+        "options": [
+          "WSGI აპის სერვერი",
+          "მონაცემთა ბაზა",
+          "Git branch"
+        ],
+        "answer": 0,
+        "why": "Gunicorn production WSGI სერვერია."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "ააგე image და შეამოწმე Python-ის ვერსია კონტეინერში; რეალური ბაზა ამ ტესტს არ სჭირდება.",
+      "starter": "",
+      "solution": "docker build -t task-api .\ndocker run --rm task-api python --version",
+      "type": "external",
+      "expectedOutput": "Python 3.12.x"
+    },
+    "source": "https://docs.docker.com/get-started/",
+    "module": 2,
+    "language": "Dockerfile"
+  },
+  {
+    "slug": "eng-deploy",
+    "title": "Deployment — Django API წარმოებაში",
+    "subtitle": "WSGI/ASGI, HTTPS, migrations და rollback",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [
+      "eng-docker"
+    ],
+    "objectives": [
+      "სინქრონული Python web ინტერფეისი",
+      "ასინქრონული web ინტერფეისი",
+      "წინა ვერსიაზე დაბრუნება"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "Django API გაუშვი Python-ის მხარდამჭერ ჰოსტზე, PostgreSQL ცალკე managed ბაზაზე. WSGI Gunicorn კარგია სინქრონული view-ებისთვის; ASGI Uvicorn ასინქრონული მოთხოვნებისთვის. Cloudflare Workers-ზე ეს Next.js სასწავლო საიტი დამოუკიდებლად გაეშვება; ჩვეულებრივი Django/Gunicorn სერვერი Workers-ზე პირდაპირ არ გადადის.",
+          "Deployment-ის წინ შეამოწმე DEBUG=False, SECRET_KEY, ALLOWED_HOSTS, HTTPS, DB credentials, backup და health endpoint. collectstatic ადმინის CSS-ისთვისაა; მოაწყე static ფაილების სერვირება (მაგ. WhiteNoise ან reverse proxy). migration გამოშვების ეტაპზე გაუშვი ერთჯერადად, შემდეგ app restart."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "ქვემოთ production Python გარემოში ბრძანებების მაგალითია. bind loopback-ზე reverse proxy-ის შემთხვევაში; კონტეინერების პლატფორმაზე ჩვეულებრივ $PORT-ზე bind. წაშლის მიგრაცია წინასწარ დაგეგმე და გამოცადე staging-ში."
+        ],
+        "code": "python manage.py check --deploy\npython manage.py migrate\npython manage.py collectstatic --noinput\ngunicorn config.wsgi:application --bind 127.0.0.1:8000",
+        "output": "Health endpoint HTTPS-ით 200; API auth/CRUD ტესტები გაივლის.",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "WSGI",
+        "სინქრონული Python web ინტერფეისი"
+      ],
+      [
+        "ASGI",
+        "ასინქრონული web ინტერფეისი"
+      ],
+      [
+        "Rollback",
+        "წინა ვერსიაზე დაბრუნება"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "WSGI",
+        "q": "runserver production-თვის გამოდგება?",
+        "options": [
+          "კი",
+          "მხოლოდ admin-ისთვის",
+          "არა"
+        ],
+        "answer": 2,
+        "why": "runserver development სერვერია."
+      },
+      {
+        "tag": "ASGI",
+        "q": "migration-მდე რა უნდა გქონდეს?",
+        "options": [
+          "backup და შემოწმებული მიგრაცია",
+          "public password",
+          "მხოლოდ logo"
+        ],
+        "answer": 0,
+        "why": "Backup და staging მონაცემთა ცვლილების რისკს ამცირებს."
+      },
+      {
+        "tag": "Rollback",
+        "q": "rollback რისთვისაა?",
+        "options": [
+          "ყოველთვის ბაზის წასაშლელად",
+          "წინა მუშა გამოშვებაზე დასაბრუნებლად",
+          "CSS-ის შესაცვლელად"
+        ],
+        "answer": 1,
+        "why": "Rollback გამოშვების პრობლემის აღდგენას ემსახურება."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "შექმენი deployment checklist: backup, migrate, health, CRUD, logs, rollback. გადაამოწმე health endpoint ლოკალურ სერვერზე.",
+      "starter": "",
+      "solution": "curl -i http://127.0.0.1:8000/tasks/health/",
+      "type": "external",
+      "expectedOutput": "HTTP 200 და {\"status\":\"ok\"}"
+    },
+    "source": "https://docs.djangoproject.com/en/5.2/howto/deployment/",
+    "module": 2,
+    "language": "Terminal"
+  },
+  {
+    "slug": "eng-observability",
+    "title": "Monitoring, Logging და Caching",
+    "subtitle": "ლოგები, ჯანმრთელობის შემოწმება და cache",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [
+      "eng-deploy"
+    ],
+    "objectives": [
+      "ოპერაციის ჩანაწერი",
+      "რიცხვითი საზომი",
+      "ხშირად მოთხოვნილი მონაცემის დროებითი ასლი"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "Backend-ის პრობლემის მოსაძებნად გამოიყენე request id, route, status, duration, exception stack trace. არ ჩაიწერო authorization header, password ან პირადი ინფორმაცია. Logging დონეები DEBUG, INFO, WARNING, ERROR; production-ში INFO ჩვეულებრივი დასაწყისია.",
+          "Health endpoint ამოწმებს აპლიკაციის ხელმისაწვდომობას; readiness შეიძლება ბაზასთან კავშირსაც ამოწმებდეს. Metrics: request count, error rate, p95 latency; ზომე ხანგრძლივობა და გამოიკვლიე ნელი SQL. ბრმად cache-ის დამატება პრობლემას არ წყვეტს."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "Cache-ს აქვს TTL და invalidation. მომხმარებლის private მონაცემები საერთო cache key-ით არ შეინახო. Python logger მაგალითში მხოლოდ უსაფრთხო იდენტიფიკატორია."
+        ],
+        "code": "import logging\nlogging.basicConfig(level=logging.INFO, format=\"%(levelname)s %(message)s\")\nlogger = logging.getLogger(\"tasks\")\nlogger.info(\"task_created task_id=%s\", 42)",
+        "output": "INFO task_created task_id=42",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "Log",
+        "ოპერაციის ჩანაწერი"
+      ],
+      [
+        "Metric",
+        "რიცხვითი საზომი"
+      ],
+      [
+        "Cache",
+        "ხშირად მოთხოვნილი მონაცემის დროებითი ასლი"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "Log",
+        "q": "ლოგში token უნდა ჩაწერო?",
+        "options": [
+          "არა",
+          "კი",
+          "მხოლოდ error-ზე"
+        ],
+        "answer": 0,
+        "why": "Token საიდუმლოა."
+      },
+      {
+        "tag": "Metric",
+        "q": "TTL რას განსაზღვრავს?",
+        "options": [
+          "მომხმარებლის id-ს",
+          "cache-ის მოქმედების ხანგრძლივობას",
+          "HTTP method-ს"
+        ],
+        "answer": 1,
+        "why": "TTL განსაზღვრავს როდის მოძველდება cache."
+      },
+      {
+        "tag": "Cache",
+        "q": "p95 latency რას აჩვენებს?",
+        "options": [
+          "ყველა მოთხოვნის ჯამს",
+          "შეცდომების რაოდენობას",
+          "მოთხოვნათა 95%-ის ხანგრძლივობის ზედა საზღვარს"
+        ],
+        "answer": 2,
+        "why": "p95 არის 95-ე პროცენტილი."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "დაალოგირე failed validation მხოლოდ status 400 და safe request id-ით, payload-ის გარეშე.",
+      "starter": "",
+      "solution": "import logging\nlogging.basicConfig(level=logging.INFO, format=\"%(levelname)s %(message)s\")\nlogging.getLogger(\"tasks\").warning(\"validation_failed status=%s request_id=%s\",400,\"req-1\")",
+      "type": "external",
+      "expectedOutput": "WARNING validation_failed status=400 request_id=req-1"
+    },
+    "source": "https://docs.python.org/3/howto/logging.html",
+    "module": 3,
+    "language": "Python 3"
+  },
+  {
+    "slug": "eng-interview",
+    "title": "Junior Backend გასაუბრება და პორტფოლიო",
+    "subtitle": "სისტემის ახსნა, debugging და პრაქტიკული ინტერვიუ",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [
+      "eng-observability"
+    ],
+    "objectives": [
+      "გადაწყვეტილების დადებითი და უარყოფითი მხარე",
+      "მიზეზის ეტაპობრივი მოძებნა",
+      "შესრულებული პროექტების ჩვენება"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "გასაუბრებაზე ახსენი Task API-ის სრული გზა: კლიენტი → HTTP → Django URLs → ViewSet → Serializer → ORM → PostgreSQL → JSON Response. თითოეულ ეტაპზე თქვი რა მონაცემი მოძრაობს და სად მოწმდება ავტორიზაცია.",
+          "მოემზადე დავალებებისთვის: Python count/filter ფუნქცია, SQL JOIN/aggregation, 401 vs 403 vs 404, transaction, N+1, serializer validation, ownership. კოდის წერამდე გაიმეორე მოთხოვნა და განიხილე ცარიელი მონაცემი, არასწორი ტიპი და დუბლირება."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "პრაქტიკული პროექტის დემოში აჩვენე ორი მომხმარებელი, CRUD, 400 invalid input, 404 სხვის რესურსზე, ტესტების გაშვება. ახსენი რა გააკეთე პირადად და რა ხელსაწყოებით ისარგებლე. ქვემოთ მოკლე Python სავარჯიშო: დასრულებული დავალებების რაოდენობა."
+        ],
+        "code": "def count_done(tasks):\n    return sum(1 for task in tasks if task[\"done\"])\n\nprint(count_done([{\"done\": True}, {\"done\": False}, {\"done\": True}]))\nprint(count_done([]))",
+        "output": "2\n0",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "Trade-off",
+        "გადაწყვეტილების დადებითი და უარყოფითი მხარე"
+      ],
+      [
+        "Debugging",
+        "მიზეზის ეტაპობრივი მოძებნა"
+      ],
+      [
+        "Portfolio",
+        "შესრულებული პროექტების ჩვენება"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "Trade-off",
+        "q": "401 რას ნიშნავს?",
+        "options": [
+          "ყოველთვის რესურსი არ არსებობს",
+          "ავტორიზაციის მონაცემი აკლია ან არასწორია",
+          "სერვერის ვარდნა"
+        ],
+        "answer": 1,
+        "why": "401 authentication-ის პრობლემას ნიშნავს."
+      },
+      {
+        "tag": "Debugging",
+        "q": "N+1 პრობლემა რას ეხება?",
+        "options": [
+          "Python indentation-ს",
+          "DNS-ს",
+          "რიგებზე დამატებით SQL მოთხოვნებს"
+        ],
+        "answer": 2,
+        "why": "საწყის მოთხოვნას ემატება თითო ობიექტის მოთხოვნა."
+      },
+      {
+        "tag": "Portfolio",
+        "q": "პორტფოლიოში რა არის ძლიერი მტკიცებულება?",
+        "options": [
+          "გაშვებადი პროექტი, README და ტესტები",
+          "მხოლოდ ლოგო",
+          "მხოლოდ კურსის პროცენტი"
+        ],
+        "answer": 0,
+        "why": "პრაქტიკული პროექტი უნარის დემონსტრირებას იძლევა."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "დაწერე ფუნქცია, რომელიც შესრულებული დავალებების სათაურებს აბრუნებს; ცარიელ სიაზეც გამოცადე.",
+      "starter": "",
+      "solution": "def done_titles(tasks):\n    return [t[\"title\"] for t in tasks if t[\"done\"]]\nprint(done_titles([{\"title\":\"API\",\"done\":True},{\"title\":\"Docs\",\"done\":False}]))\nprint(done_titles([]))",
+      "type": "external",
+      "expectedOutput": "['API']\n[]"
+    },
+    "source": "https://docs.djangoproject.com/en/5.2/topics/testing/",
+    "module": 3,
+    "language": "Python 3"
+  }
+]

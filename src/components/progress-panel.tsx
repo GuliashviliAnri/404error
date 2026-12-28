@@ -1,10 +1,28 @@
 'use client';
-import {useEffect,useState} from 'react';
-import Link from 'next/link';
-import {getBrowserSupabase} from '@/lib/supabase';
-export default function ProgressPanel(){
- const[name,setName]=useState('სტუდენტო');const[loggedIn,setLoggedIn]=useState(false);
- useEffect(()=>{let mounted=true;const supabase=getBrowserSupabase();if(!supabase)return;
- supabase.auth.getUser().then(({data:{user}})=>{if(!mounted||!user)return;setLoggedIn(true);setName(user.user_metadata?.display_name||user.email?.split('@')[0]||'სტუდენტო')});return()=>{mounted=false}},[]);
- return <><div className="dashboard-welcome"><span className="kicker">ჩემი პანელი</span><h1>გამარჯობა, {name} 👋</h1><p>აირჩიე სწავლის გზა და Python ნულიდან დაიწყე.</p></div><div className="notice">პერსონალური პროგრესის ავტომატური შეფასება და 80%-ით განბლოკვა ჯერ არ არის გააქტიურებული. სანამ შეფასება სანდო არ იქნება, პროცენტებს არ გამოვიგონებთ.</div><div className="stats-grid"><div className="stat-card"><strong>4</strong><span>ხელმისაწვდომი Python გაკვეთილი</span></div><div className="stat-card"><strong>3</strong><span>სასწავლო მიმართულება</span></div><div className="stat-card"><strong>—</strong><span>ოფიციალური პროგრესი ჯერ არ იზომება</span></div></div><div className="panel continue-panel"><div><span className="kicker">დაიწყე აქედან</span><h2>Python · რა არის Python?</h2><p>მარტივი შესავალი ნულიდან, შემდეგ Terminal, პირველი print() და ცვლადები.</p></div><Link href="/learn/introduction" className="btn btn-primary">სწავლის დაწყება ↗</Link></div><div className="dashboard-bottom"><div className="panel"><h3>შემდეგი ნაბიჯები</h3><p>1. გაიგე რა არის პროგრამირება და Python.</p><p>2. შექმენი და გაუშვი შენი პირველი პროგრამა.</p><p>3. გაიმეორე კითხვებით და დაწერე კოდი თავად.</p><Link href="/roadmap" className="text-link">სასწავლო გზა ↗</Link></div><div className="panel"><h3>ანგარიშის სტატუსი</h3><p>{loggedIn?'შესული ხარ Supabase ანგარიშით.':'შესული არ ხარ რეალურ ანგარიშში.'}</p><Link href={loggedIn?'/courses':'/login'} className="text-link">{loggedIn?'კურსების ნახვა':'ანგარიშში შესვლა'} ↗</Link></div></div></>
+
+import { useEffect, useState } from 'react';
+import { getBrowserSupabase } from '@/lib/supabase';
+import { PythonDashboardProgress, type CourseModule } from '@/components/python-progress';
+
+export default function ProgressPanel({courses}: {courses:{slug:string;label:string;modules:CourseModule[]}[]}) {
+  const [name, setName] = useState('სტუდენტო');
+  useEffect(() => {
+    const supabase = getBrowserSupabase();
+    if (!supabase) return;
+    let mounted = true;
+    async function loadName() {
+      const { data: { user } } = await supabase!.auth.getUser();
+      if (mounted) setName(user?.user_metadata?.display_name || user?.email?.split('@')[0] || 'სტუდენტო');
+    }
+    void loadName();
+    const {data:{subscription}} = supabase.auth.onAuthStateChange((_event,session) => {
+      if(mounted) setName(session?.user?.user_metadata?.display_name || session?.user?.email?.split('@')[0] || 'სტუდენტო');
+    });
+    return () => {mounted = false;subscription.unsubscribe();};
+  }, []);
+
+  return <>
+    <div className="dashboard-welcome"><span className="kicker">ჩემი პანელი</span><h1>გამარჯობა, {name} 👋</h1><p>შენი Backend კურსები, შენახული პროგრესი და სწავლის გაგრძელების ადგილი.</p></div>
+    <div className="backend-dashboard-grid">{courses.map(course=><PythonDashboardProgress key={course.slug} courseSlug={course.slug} courseLabel={course.label} modules={course.modules}/>)}</div>
+  </>;
 }

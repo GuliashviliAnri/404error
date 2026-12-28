@@ -1,0 +1,1140 @@
+[
+  {
+    "slug": "sql-setup",
+    "title": "PostgreSQL — მონაცემთა ბაზის შექმნა",
+    "subtitle": "Relational database, psql და საცდელი მონაცემები",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [],
+    "objectives": [
+      "მონაცემთა ბაზა",
+      "ცხრილი",
+      "ჩანაწერი"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "მონაცემთა ბაზა მონაცემებს ინახავს ხანგრძლივად. PostgreSQL რელაციური ბაზაა: ცხრილს აქვს სახელები, ტიპები და წესები. თითო სტრიქონი ერთ ობიექტს აღწერს.",
+          "macOS-ზე დააყენე PostgreSQL ოფიციალური ინსტალერით ან Homebrew-ით; Windows-ზე გამოიყენე postgresql.org-ის ინსტალერი და psql/pgAdmin. Linux-ზე გამოიყენე დისტრიბუციის პაკეტი. ინსტალაციის შემდეგ შექმენი ცალკე სასწავლო ბაზა learning_db, დაუკავშირდი psql -d learning_db (საჭიროების მიხედვით -U postgres). არასოდეს გაუშვა სასწავლო ჩანაწერები production ბაზაში."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "ქვემოთ შექმენი customers და orders. შეინახე seed.sql ფაილად და გაუშვი ცარიელ სასწავლო ბაზაში ერთხელ. შემდეგ SQL-ის მაგალითები ამ მონაცემებს გამოიყენებს. id არის უნიკალური გასაღები; amount არის ზუსტი ათობითი ტიპი."
+        ],
+        "code": "CREATE TABLE customers (\n  id integer PRIMARY KEY,\n  name text NOT NULL\n);\nCREATE TABLE orders (\n  id integer PRIMARY KEY,\n  customer_id integer NOT NULL REFERENCES customers(id),\n  amount numeric(10,2) NOT NULL CHECK (amount >= 0),\n  status text NOT NULL\n);\nINSERT INTO customers VALUES (1,'Ana'),(2,'Gio'),(3,'Nino');\nINSERT INTO orders VALUES\n  (1,1,50,'paid'),(2,1,80,'pending'),(3,2,120,'paid');\nSELECT count(*) FROM orders;",
+        "output": "3",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "Database",
+        "მონაცემთა ბაზა"
+      ],
+      [
+        "Table",
+        "ცხრილი"
+      ],
+      [
+        "Row",
+        "ჩანაწერი"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "Database",
+        "q": "რას წარმოადგენს row?",
+        "options": [
+          "ერთ ჩანაწერს",
+          "ბაზის სერვერს",
+          "ცხრილის ყველა სვეტს"
+        ],
+        "answer": 0,
+        "why": "რიგი ერთი ობიექტის მონაცემებია."
+      },
+      {
+        "tag": "Table",
+        "q": "რომელი მონაცემი იცავს id-ის უნიკალურობას?",
+        "options": [
+          "text",
+          "PRIMARY KEY",
+          "numeric"
+        ],
+        "answer": 1,
+        "why": "Primary key უნიკალურია და NULL ვერ იქნება."
+      },
+      {
+        "tag": "Row",
+        "q": "რომელ ბაზაში ვარჯიშობ?",
+        "options": [
+          "Production-ში",
+          "სხვა მომხმარებლის ბაზაში",
+          "ცალკე სასწავლო ბაზაში"
+        ],
+        "answer": 2,
+        "why": "სასწავლო ცვლილებები რეალურ მონაცემებს არ უნდა შეეხოს."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "შექმენი სასწავლო ბაზა, შეავსე მოცემული მონაცემები და დათვალე customers-ის რიგები.",
+      "starter": "",
+      "solution": "SELECT count(*) FROM customers;",
+      "type": "external",
+      "expectedOutput": "3"
+    },
+    "source": "https://www.postgresql.org/docs/current/tutorial-start.html",
+    "module": 1,
+    "language": "SQL"
+  },
+  {
+    "slug": "sql-select",
+    "title": "SELECT და WHERE",
+    "subtitle": "მოთხოვნები, ფილტრი და NULL",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [
+      "sql-setup"
+    ],
+    "objectives": [
+      "მონაცემების ამორჩევა",
+      "რიგების ფილტრი",
+      "უცნობი ან არარსებული მნიშვნელობა"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "SELECT განსაზღვრავს რა სვეტები დავაბრუნოთ, FROM — რომელი ცხრილიდან. WHERE ფილტრავს რიგებს; AND-ის დროს ორივე პირობა ჭეშმარიტი უნდა იყოს, OR-ის დროს ერთიც საკმარისია.",
+          "NULL არ არის 0 ან ცარიელი სტრიქონი. გამოიყენე IS NULL/IS NOT NULL, არა = NULL. IN ამოწმებს ჩამონათვალს, BETWEEN მოიცავს ორივე საზღვარს."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "აირჩიე მხოლოდ გადახდილი შეკვეთები, რომელთა თანხა მინიმუმ 50-ია. ORDER BY id შედეგს სტაბილურ თანმიმდევრობას აძლევს."
+        ],
+        "code": "SELECT id, amount FROM orders\nWHERE status = 'paid' AND amount >= 50\nORDER BY id;",
+        "output": "1 | 50.00\n3 | 120.00",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "SELECT",
+        "მონაცემების ამორჩევა"
+      ],
+      [
+        "WHERE",
+        "რიგების ფილტრი"
+      ],
+      [
+        "NULL",
+        "უცნობი ან არარსებული მნიშვნელობა"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "SELECT",
+        "q": "WHERE რას ფილტრავს?",
+        "options": [
+          "მხოლოდ სვეტებს",
+          "რიგებს",
+          "ცხრილის სახელს"
+        ],
+        "answer": 1,
+        "why": "WHERE ამოწმებს რიგის პირობას."
+      },
+      {
+        "tag": "WHERE",
+        "q": "როგორ ვამოწმებთ NULL-ს?",
+        "options": [
+          "= NULL",
+          "== None",
+          "IS NULL"
+        ],
+        "answer": 2,
+        "why": "SQL-ში NULL-ს IS NULL ამოწმებს."
+      },
+      {
+        "tag": "NULL",
+        "q": "AND როდის არის TRUE?",
+        "options": [
+          "როცა ორივე პირობა TRUE-ა",
+          "როცა ერთი პირობა TRUE-ა",
+          "ყოველთვის"
+        ],
+        "answer": 0,
+        "why": "AND-ს ორივე პირობა სჭირდება."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "ამოარჩიე pending შეკვეთების id და amount.",
+      "starter": "",
+      "solution": "SELECT id, amount FROM orders WHERE status = 'pending' ORDER BY id;",
+      "type": "external",
+      "expectedOutput": "2 | 80.00"
+    },
+    "source": "https://www.postgresql.org/docs/current/queries-table-expressions.html",
+    "module": 1,
+    "language": "SQL"
+  },
+  {
+    "slug": "sql-sort",
+    "title": "ORDER BY, LIMIT და DISTINCT",
+    "subtitle": "დალაგება და გვერდებად დაყოფა",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [
+      "sql-select"
+    ],
+    "objectives": [
+      "დალაგება",
+      "რიგების მაქსიმუმი",
+      "დუბლირებული შედეგების მოცილება"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "ORDER BY-ის გარეშე SQL რიგების რიგითობას არ იძლევა გარანტირებულად. DESC კლებადია, ASC ზრდადია. თანაბარი მნიშვნელობებისთვის დაამატე id მეორე გასაღებად.",
+          "LIMIT ზღუდავს რაოდენობას, OFFSET ტოვებს პირველ N რიგს. დიდ ცხრილებში cursor/keyset pagination უფრო ეფექტური შეიძლება იყოს: WHERE id > ბოლო_id ORDER BY id LIMIT 20. DISTINCT ერთნაირ შედეგებს აერთიანებს."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "გამოიტანე ყველაზე ძვირი ორი შეკვეთა. amount DESC და id ASC მკაფიო წესს ქმნის."
+        ],
+        "code": "SELECT id, amount FROM orders ORDER BY amount DESC, id ASC LIMIT 2;",
+        "output": "3 | 120.00\n2 | 80.00",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "ORDER BY",
+        "დალაგება"
+      ],
+      [
+        "LIMIT",
+        "რიგების მაქსიმუმი"
+      ],
+      [
+        "DISTINCT",
+        "დუბლირებული შედეგების მოცილება"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "ORDER BY",
+        "q": "DESC რას ნიშნავს?",
+        "options": [
+          "ზრდადი დალაგება",
+          "წაშლა",
+          "კლებადი დალაგება"
+        ],
+        "answer": 2,
+        "why": "DESC მაღალი მნიშვნელობიდან დაბლისკენ ალაგებს."
+      },
+      {
+        "tag": "LIMIT",
+        "q": "LIMIT 2 რას აკეთებს?",
+        "options": [
+          "მაქსიმუმ ორ რიგს აბრუნებს",
+          "ორ სვეტს ირჩევს",
+          "ორ რიგს შლის"
+        ],
+        "answer": 0,
+        "why": "LIMIT შედეგების რაოდენობას ზღუდავს."
+      },
+      {
+        "tag": "DISTINCT",
+        "q": "ORDER BY გარეშე რიგითობა გარანტირებულია?",
+        "options": [
+          "კი",
+          "არა",
+          "მხოლოდ WHERE-ით"
+        ],
+        "answer": 1,
+        "why": "SQL რიგითობა მხოლოდ მკაფიო დალაგებით არის გარანტირებული."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "აჩვენე შეკვეთებში არსებული სხვადასხვა სტატუსი ანბანის მიხედვით.",
+      "starter": "",
+      "solution": "SELECT DISTINCT status FROM orders ORDER BY status;",
+      "type": "external",
+      "expectedOutput": "paid\npending"
+    },
+    "source": "https://www.postgresql.org/docs/current/queries-order.html",
+    "module": 1,
+    "language": "SQL"
+  },
+  {
+    "slug": "sql-crud",
+    "title": "INSERT, UPDATE, DELETE",
+    "subtitle": "CRUD და ცვლილებების უსაფრთხოდ გამოცდა",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [
+      "sql-sort"
+    ],
+    "objectives": [
+      "ჩანაწერის დამატება",
+      "ჩანაწერის განახლება",
+      "ჩანაწერის წაშლა"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "CRUD ნიშნავს Create, Read, Update, Delete. INSERT დაამატებს რიგს, UPDATE ცვლის არსებულს, DELETE შლის. ყოველთვის მიუთითე სვეტები INSERT-ში.",
+          "UPDATE/DELETE-ის გარეშე WHERE ყველა რიგი შეიცვლება. წინასწარ SELECT-ით შეამოწმე იგივე პირობა. RETURNING აბრუნებს შეცვლილ რიგებს. სასწავლო მაგალითში BEGIN და ROLLBACK ცვლილებას მხოლოდ დროებით ტოვებს."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "შეცვალე მეორე შეკვეთის სტატუსი, ნახე შედეგი და გააუქმე ცვლილება, რათა შემდეგ მაგალითებს საწყისი მონაცემები დარჩეთ."
+        ],
+        "code": "BEGIN;\nUPDATE orders SET status='paid' WHERE id=2 RETURNING id,status;\nROLLBACK;",
+        "output": "2 | paid",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "INSERT",
+        "ჩანაწერის დამატება"
+      ],
+      [
+        "UPDATE",
+        "ჩანაწერის განახლება"
+      ],
+      [
+        "DELETE",
+        "ჩანაწერის წაშლა"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "INSERT",
+        "q": "UPDATE გარეშე WHERE რას ცვლის?",
+        "options": [
+          "ყველა რიგს",
+          "მხოლოდ პირველს",
+          "არაფერს"
+        ],
+        "answer": 0,
+        "why": "WHERE-ის გარეშე ყველა რიგი პირობას აკმაყოფილებს."
+      },
+      {
+        "tag": "UPDATE",
+        "q": "რომელი ბრძანება ამატებს რიგს?",
+        "options": [
+          "ALTER",
+          "INSERT",
+          "SELECT"
+        ],
+        "answer": 1,
+        "why": "INSERT ახალ ჩანაწერს ქმნის."
+      },
+      {
+        "tag": "DELETE",
+        "q": "ROLLBACK რას აკეთებს?",
+        "options": [
+          "შლის ბაზას",
+          "ინახავს ცვლილებებს",
+          "გაუქმებს დაუდასტურებელ ტრანზაქციას"
+        ],
+        "answer": 2,
+        "why": "ROLLBACK ცვლილებებს უკან აბრუნებს."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "ტრანზაქციაში დაამატე customer 4 სახელად Luka, SELECT-ით ნახე და გააუქმე.",
+      "starter": "",
+      "solution": "BEGIN;\nINSERT INTO customers (id,name) VALUES (4,'Luka');\nSELECT name FROM customers WHERE id=4;\nROLLBACK;",
+      "type": "external",
+      "expectedOutput": "Luka"
+    },
+    "source": "https://www.postgresql.org/docs/current/dml.html",
+    "module": 1,
+    "language": "SQL"
+  },
+  {
+    "slug": "sql-schema",
+    "title": "ტიპები, Constraints და კავშირები",
+    "subtitle": "PRIMARY KEY, FOREIGN KEY, UNIQUE, CHECK",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [
+      "sql-crud"
+    ],
+    "objectives": [
+      "მონაცემთა სისწორის წესი",
+      "დაკავშირებული ცხრილის გასაღები",
+      "დუბლირების შემცირება"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "integer მთელ რიცხვს ინახავს, numeric ზუსტ ათობითს, text ტექსტს, boolean ლოგიკურს, timestamptz დროის მომენტს. ფულისთვის numeric გამოიყენე. NOT NULL კრძალავს დაკარგულ მნიშვნელობას; UNIQUE გამეორებას ზღუდავს.",
+          "Foreign key უზრუნველყოფს, რომ შეკვეთის customer_id არსებულ მომხმარებელს ემთხვეოდეს. One-to-many: ერთ მომხმარებელს ბევრი შეკვეთა; many-to-many: შუამავალი ცხრილი ორი foreign key-ით. მომხმარებლის სახელი ყოველ შეკვეთაზე არ გაიმეორო — შეინახე customers-ში."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "ქვემოთ ratings ცხრილი მხოლოდ 1–5 შეფასებებს იღებს; დროებითი ცხრილი სესიას ეკუთვნის."
+        ],
+        "code": "CREATE TEMP TABLE ratings (id integer PRIMARY KEY, score integer NOT NULL CHECK(score BETWEEN 1 AND 5));\nINSERT INTO ratings VALUES (1,5);\nSELECT score FROM ratings;",
+        "output": "5",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "Constraint",
+        "მონაცემთა სისწორის წესი"
+      ],
+      [
+        "Foreign key",
+        "დაკავშირებული ცხრილის გასაღები"
+      ],
+      [
+        "Normalization",
+        "დუბლირების შემცირება"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "Constraint",
+        "q": "FOREIGN KEY რას ამოწმებს?",
+        "options": [
+          "ტექსტის სიგრძეს",
+          "მითითებული გასაღები არსებობს",
+          "მხოლოდ ცხრილის სახელს"
+        ],
+        "answer": 1,
+        "why": "კავშირი იცავს რეფერენციულ მთლიანობას."
+      },
+      {
+        "tag": "Foreign key",
+        "q": "ფულისთვის რომელი ტიპია ზუსტი?",
+        "options": [
+          "real",
+          "text",
+          "numeric"
+        ],
+        "answer": 2,
+        "why": "numeric ათობითი სიზუსტით მუშაობს."
+      },
+      {
+        "tag": "Normalization",
+        "q": "UNIQUE რას ზღუდავს?",
+        "options": [
+          "დუბლირებულ მნიშვნელობებს",
+          "ყველა INSERT-ს",
+          "წაკითხვას"
+        ],
+        "answer": 0,
+        "why": "უნიკალური შეზღუდვა გამეორებას კრძალავს."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "შექმენი დროებითი tags ცხრილი უნიკალური სახელებით და დაამატე work.",
+      "starter": "",
+      "solution": "CREATE TEMP TABLE tags (id integer PRIMARY KEY, name text NOT NULL UNIQUE);\nINSERT INTO tags VALUES (1,'work');\nSELECT name FROM tags;",
+      "type": "external",
+      "expectedOutput": "work"
+    },
+    "source": "https://www.postgresql.org/docs/current/ddl-constraints.html",
+    "module": 2,
+    "language": "SQL"
+  },
+  {
+    "slug": "sql-joins",
+    "title": "JOIN — ცხრილების გაერთიანება",
+    "subtitle": "INNER JOIN, LEFT JOIN და კარდინალობა",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [
+      "sql-schema"
+    ],
+    "objectives": [
+      "მხოლოდ დამთხვევები",
+      "მარცხენა ცხრილის ყველა რიგი",
+      "მოკლე სახელი"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "JOIN ცხრილებს პირობით აკავშირებს. INNER JOIN მხოლოდ დამთხვევებს ტოვებს, LEFT JOIN მარცხენა ცხრილის ყველა რიგს აბრუნებს — დამთხვევის გარეშე მარჯვენა სვეტები NULL იქნება.",
+          "ერთ customer-ს ორი order შეიძლება ჰქონდეს, ამიტომ JOIN-ის შემდეგ მისი სახელი შეიძლება მეორდებოდეს. JOIN ON სწორ გასაღებებზე ააგე, თორემ არასაჭირო კომბინაციებს მიიღებ."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "მაგალითი: აჩვენე ყველა მომხმარებელი თავისი შეკვეთებით, მათ შორის Nino, რომელსაც შეკვეთა არ აქვს."
+        ],
+        "code": "SELECT c.name, o.id FROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nORDER BY c.id, o.id;",
+        "output": "Ana | 1\nAna | 2\nGio | 3\nNino | NULL",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "INNER JOIN",
+        "მხოლოდ დამთხვევები"
+      ],
+      [
+        "LEFT JOIN",
+        "მარცხენა ცხრილის ყველა რიგი"
+      ],
+      [
+        "Alias",
+        "მოკლე სახელი"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "INNER JOIN",
+        "q": "LEFT JOIN ვის ტოვებს?",
+        "options": [
+          "მხოლოდ დამთხვევებს",
+          "მხოლოდ მარჯვენა ცხრილს",
+          "მარცხენა ცხრილის ყველა რიგს"
+        ],
+        "answer": 2,
+        "why": "მარცხენა მხარე სრულად რჩება."
+      },
+      {
+        "tag": "LEFT JOIN",
+        "q": "INNER JOIN-ში Nino გამოჩნდება?",
+        "options": [
+          "არა",
+          "კი",
+          "NULL სახელით"
+        ],
+        "answer": 0,
+        "why": "არ აქვს დამთხვევა orders-ში."
+      },
+      {
+        "tag": "Alias",
+        "q": "JOIN ON რისთვისაა?",
+        "options": [
+          "დალაგებისთვის",
+          "დაკავშირების პირობისთვის",
+          "მხოლოდ სახელის შეცვლისთვის"
+        ],
+        "answer": 1,
+        "why": "ON განსაზღვრავს წყვილების დამთხვევას."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "INNER JOIN-ით აჩვენე მხოლოდ არსებული შეკვეთების მომხმარებელი და amount.",
+      "starter": "",
+      "solution": "SELECT c.name, o.amount FROM customers c JOIN orders o ON o.customer_id=c.id ORDER BY o.id;",
+      "type": "external",
+      "expectedOutput": "Ana | 50.00\nAna | 80.00\nGio | 120.00"
+    },
+    "source": "https://www.postgresql.org/docs/current/queries-table-expressions.html",
+    "module": 2,
+    "language": "SQL"
+  },
+  {
+    "slug": "sql-grouping",
+    "title": "GROUP BY, Aggregation და HAVING",
+    "subtitle": "COUNT, SUM, AVG, MIN, MAX",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [
+      "sql-joins"
+    ],
+    "objectives": [
+      "ჯგუფის ერთ შედეგში შეჯამება",
+      "ჯგუფებად გაყოფა",
+      "ჯგუფების ფილტრი"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "COUNT(*) რიგებს ითვლის; COUNT(column) NULL მნიშვნელობებს გამოტოვებს. SUM თანხას აჯამებს, AVG საშუალოს ითვლის, MIN/MAX მინიმუმსა და მაქსიმუმს პოულობს.",
+          "WHERE ჯგუფების შექმნამდე ფილტრავს რიგებს; HAVING უკვე ჯგუფებს ფილტრავს. SELECT-ში არააგრეგირებული სვეტები ჩვეულებრივ GROUP BY-ში უნდა იყოს."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "გამოთვალე შეკვეთების თანხა თითო customer_id-ზე, მხოლოდ 100-ზე დიდი ჯამებით."
+        ],
+        "code": "SELECT customer_id, SUM(amount) AS total FROM orders\nGROUP BY customer_id HAVING SUM(amount)>100 ORDER BY customer_id;",
+        "output": "1 | 130.00\n2 | 120.00",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "Aggregate",
+        "ჯგუფის ერთ შედეგში შეჯამება"
+      ],
+      [
+        "GROUP BY",
+        "ჯგუფებად გაყოფა"
+      ],
+      [
+        "HAVING",
+        "ჯგუფების ფილტრი"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "Aggregate",
+        "q": "HAVING როდის ფილტრავს?",
+        "options": [
+          "ჯგუფების შემდეგ",
+          "INSERT-ის შემდეგ",
+          "WHERE-მდე"
+        ],
+        "answer": 0,
+        "why": "HAVING აგრეგირებულ ჯგუფებს ამოწმებს."
+      },
+      {
+        "tag": "GROUP BY",
+        "q": "COUNT(*) რას ითვლის?",
+        "options": [
+          "მხოლოდ არა-NULL amount-ს",
+          "ყველა რიგს",
+          "ჯამს"
+        ],
+        "answer": 1,
+        "why": "COUNT(*) რიგების რაოდენობაა."
+      },
+      {
+        "tag": "HAVING",
+        "q": "SUM(amount) რას აბრუნებს?",
+        "options": [
+          "საშუალოს",
+          "მაქსიმუმს",
+          "თანხების ჯამს"
+        ],
+        "answer": 2,
+        "why": "SUM შეკრებს რიცხვებს."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "დაითვალე orders თითო status-ზე.",
+      "starter": "",
+      "solution": "SELECT status, COUNT(*) FROM orders GROUP BY status ORDER BY status;",
+      "type": "external",
+      "expectedOutput": "paid | 2\npending | 1"
+    },
+    "source": "https://www.postgresql.org/docs/current/tutorial-agg.html",
+    "module": 2,
+    "language": "SQL"
+  },
+  {
+    "slug": "sql-cte",
+    "title": "Subquery, CTE და Window Functions",
+    "subtitle": "კომპლექსური მოთხოვნის დაშლა",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [
+      "sql-grouping"
+    ],
+    "objectives": [
+      "ჩადგმული მოთხოვნა",
+      "სახელდებული დროებითი მოთხოვნა",
+      "გამოთვლა რიგების შენარჩუნებით"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "Subquery შეიძლება გამოიყენო WHERE-ში ან FROM-ში. EXISTS ამოწმებს არსებობს თუ არა დამთხვევა. CTE WITH-ით რთული მოთხოვნის დასახელებულ ნაბიჯებად გაყოფას ემსახურება.",
+          "Window function განსხვავდება GROUP BY-ისგან: რიგებს არ აერთიანებს. ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY amount DESC,id) ნომრებს ანიჭებს თითო მომხმარებლის რიგებს. SUM() OVER(...) ჯგუფის ჯამს თითო რიგზე გამოიტანს."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "ვიპოვოთ თითო მომხმარებლის ყველაზე ძვირი შეკვეთა. ჯერ CTE-ში მიენიჭება ნომერი, შემდეგ გარეთ გავფილტრავთ."
+        ],
+        "code": "WITH ranked AS (\n SELECT id, customer_id, amount,\n ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY amount DESC,id) AS rn\n FROM orders\n) SELECT id, amount FROM ranked WHERE rn=1 ORDER BY id;",
+        "output": "2 | 80.00\n3 | 120.00",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "Subquery",
+        "ჩადგმული მოთხოვნა"
+      ],
+      [
+        "CTE",
+        "სახელდებული დროებითი მოთხოვნა"
+      ],
+      [
+        "Window",
+        "გამოთვლა რიგების შენარჩუნებით"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "Subquery",
+        "q": "ROW_NUMBER რას ქმნის?",
+        "options": [
+          "ცხრილის მუდმივ id-ს",
+          "რიგის ნომერს ფანჯარაში",
+          "სვეტს დისკზე"
+        ],
+        "answer": 1,
+        "why": "ფანჯრის ფუნქცია მოთხოვნის ფარგლებში ითვლის."
+      },
+      {
+        "tag": "CTE",
+        "q": "CTE რომელი სიტყვით იწყება?",
+        "options": [
+          "WHEN",
+          "CREATE",
+          "WITH"
+        ],
+        "answer": 2,
+        "why": "WITH სახელდებულ მოთხოვნას ქმნის."
+      },
+      {
+        "tag": "Window",
+        "q": "EXISTS რას ამოწმებს?",
+        "options": [
+          "დამთხვევის არსებობას",
+          "ჯამს",
+          "ყველა სვეტის ტიპს"
+        ],
+        "answer": 0,
+        "why": "EXISTS ჭეშმარიტია თუ ქვე-მოთხოვნა რიგს აბრუნებს."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "EXISTS-ით იპოვე მომხმარებლები, რომლებსაც paid შეკვეთა აქვთ.",
+      "starter": "",
+      "solution": "SELECT name FROM customers c WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id=c.id AND status='paid') ORDER BY c.id;",
+      "type": "external",
+      "expectedOutput": "Ana\nGio"
+    },
+    "source": "https://www.postgresql.org/docs/current/tutorial-window.html",
+    "module": 2,
+    "language": "SQL"
+  },
+  {
+    "slug": "sql-transactions",
+    "title": "Transactions, ACID და Locking",
+    "subtitle": "COMMIT, ROLLBACK, კონკურენტული განახლებები",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [
+      "sql-cte"
+    ],
+    "objectives": [
+      "ცვლილებების ერთეული",
+      "ატომურობა, თანმიმდევრულობა, იზოლაცია, მდგრადობა",
+      "რიგის დაბლოკვა"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "ტრანზაქცია რამდენიმე ბრძანებას ერთ მთლიანობად აქცევს. Atomicity ნიშნავს ან ყველა ცვლილება, ან არცერთი; Consistency წესების დაცვას; Isolation პარალელურ ოპერაციებს შორის ქცევას; Durability დადასტურებული შედეგის შენარჩუნებას.",
+          "PostgreSQL-ის READ COMMITTED რეჟიმში ყოველი ბრძანება იმ მომენტამდე დადასტურებულ მონაცემს ხედავს. SELECT FOR UPDATE რიგს ბლოკავს ტრანზაქციის დასრულებამდე. ხანგრძლივი ბლოკები კონკურენტულობას ამცირებს. Serialization failure-ის დროს სრული ტრანზაქცია უნდა განმეორდეს."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "მოვახდინოთ გადახდის სტატუსის დროებითი განახლება და დავაკვირდეთ ცვლილებას ROLLBACK-მდე და შემდეგ."
+        ],
+        "code": "BEGIN;\nSELECT id FROM orders WHERE id=2 FOR UPDATE;\nUPDATE orders SET status='paid' WHERE id=2;\nSELECT status FROM orders WHERE id=2;\nROLLBACK;\nSELECT status FROM orders WHERE id=2;",
+        "output": "2\npaid\npending",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "Transaction",
+        "ცვლილებების ერთეული"
+      ],
+      [
+        "ACID",
+        "ატომურობა, თანმიმდევრულობა, იზოლაცია, მდგრადობა"
+      ],
+      [
+        "Row lock",
+        "რიგის დაბლოკვა"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "Transaction",
+        "q": "COMMIT რას აკეთებს?",
+        "options": [
+          "აუქმებს ტრანზაქციას",
+          "შლის სქემას",
+          "ადასტურებს ტრანზაქციას"
+        ],
+        "answer": 2,
+        "why": "COMMIT ცვლილებებს საბოლოოდ ინახავს."
+      },
+      {
+        "tag": "ACID",
+        "q": "FOR UPDATE როდის ათავისუფლებს lock-ს?",
+        "options": [
+          "ტრანზაქციის დასრულებისას",
+          "SELECT-ის დაწყებისას",
+          "ყოველთვის ერთ წამში"
+        ],
+        "answer": 0,
+        "why": "რიგის lock ტრანზაქციის ბოლომდეა."
+      },
+      {
+        "tag": "Row lock",
+        "q": "Atomicity რას ნიშნავს?",
+        "options": [
+          "ყველა რიგი ყოველთვის იკითხება",
+          "ყველა ცვლილება ან არცერთი",
+          "მხოლოდ SELECT"
+        ],
+        "answer": 1,
+        "why": "ატომური ოპერაცია მთლიანად სრულდება ან უქმდება."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "BEGIN-ში შეცვალე amount 50-დან 60-მდე, ROLLBACK-ის შემდეგ ნახე ძველი თანხა.",
+      "starter": "",
+      "solution": "BEGIN;\nUPDATE orders SET amount=60 WHERE id=1;\nROLLBACK;\nSELECT amount FROM orders WHERE id=1;",
+      "type": "external",
+      "expectedOutput": "50.00"
+    },
+    "source": "https://www.postgresql.org/docs/current/tutorial-transactions.html",
+    "module": 3,
+    "language": "SQL"
+  },
+  {
+    "slug": "sql-indexes",
+    "title": "ინდექსები და EXPLAIN",
+    "subtitle": "მოთხოვნის გეგმა და სისწრაფე",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [
+      "sql-transactions"
+    ],
+    "objectives": [
+      "ძებნის დამხმარე სტრუქტურა",
+      "შესრულების გეგმა",
+      "ცხრილის თანმიმდევრული კითხვა"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "B-tree ინდექსი ხშირად ეხმარება თანასწორობის, დიაპაზონის და დალაგების მოთხოვნებს. ინდექსს აქვს დისკისა და ჩაწერის ფასი; ყველა სვეტზე ინდექსის შექმნა არ არის კარგი სტრატეგია.",
+          "EXPLAIN გიჩვენებს გეგმას, EXPLAIN ANALYZE კი რეალურად ასრულებს მოთხოვნას და ზომავს. UPDATE/DELETE-ის ANALYZE-ს შეუძლია რეალური ცვლილება, ამიტომ მხოლოდ უსაფრთხო გარემოში გამოიყენე. მცირე ცხრილი ხშირად sequential scan-ს აირჩევს ინდექსის მიუხედავად."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "customer_id-ზე ინდექსი გვეხმარება ბევრი შეკვეთის ძებნისას. გაიგე გეგმა, არ ეცადო წინასწარ გამოიცნო ზუსტი დრო."
+        ],
+        "code": "CREATE INDEX IF NOT EXISTS orders_customer_idx ON orders(customer_id);\nEXPLAIN SELECT * FROM orders WHERE customer_id=1;",
+        "output": "გეგმა გამოჩნდება; მცირე ბაზაზე Seq Scan დასაშვებია.",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "Index",
+        "ძებნის დამხმარე სტრუქტურა"
+      ],
+      [
+        "EXPLAIN",
+        "შესრულების გეგმა"
+      ],
+      [
+        "Sequential scan",
+        "ცხრილის თანმიმდევრული კითხვა"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "Index",
+        "q": "ინდექსი ყოველთვის გამოიყენება?",
+        "options": [
+          "არა",
+          "კი",
+          "მხოლოდ SELECT COUNT-ში"
+        ],
+        "answer": 0,
+        "why": "Planner ირჩევს სავარაუდოდ იაფ გეგმას."
+      },
+      {
+        "tag": "EXPLAIN",
+        "q": "EXPLAIN ANALYZE რას აკეთებს?",
+        "options": [
+          "მხოლოდ ტექსტს აჩვენებს",
+          "რეალურად ასრულებს მოთხოვნას",
+          "ინდექსს ქმნის"
+        ],
+        "answer": 1,
+        "why": "ANALYZE-ის დროს მოთხოვნა სრულდება."
+      },
+      {
+        "tag": "Sequential scan",
+        "q": "ინდექსის ფასი რა არის?",
+        "options": [
+          "მხოლოდ სახელის სიგრძე",
+          "არანაირი",
+          "დისკი და ჩაწერის დამატებითი სამუშაო"
+        ],
+        "answer": 2,
+        "why": "ინდექსი განახლებას საჭიროებს."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "შექმენი კომპოზიტური ინდექსი status და amount-ზე, შეამოწმე EXPLAIN.",
+      "starter": "",
+      "solution": "CREATE INDEX IF NOT EXISTS orders_status_amount_idx ON orders(status,amount);\nEXPLAIN SELECT id FROM orders WHERE status='paid' AND amount>60;",
+      "type": "external",
+      "expectedOutput": "EXPLAIN აბრუნებს შეფასებულ გეგმას; კონკრეტული scan დამოკიდებულია მონაცემებზე."
+    },
+    "source": "https://www.postgresql.org/docs/current/indexes.html",
+    "module": 3,
+    "language": "SQL"
+  },
+  {
+    "slug": "sql-security",
+    "title": "SQL უსაფრთხოება, როლები და Backup",
+    "subtitle": "Least privilege, პარამეტრები, pg_dump",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [
+      "sql-indexes"
+    ],
+    "objectives": [
+      "მომხმარებლის უფლებები",
+      "მოთხოვნის ცალკე მონაცემი",
+      "აღდგენის ასლი"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "აპლიკაციას მიეცი მხოლოდ საჭირო უფლებები და არა superuser. მონაცემები და SQL ბრძანება განცალკევებული უნდა იყოს: Python psycopg-ში გამოიყენე execute(query, tuple), არასოდეს ჩაამატო მომხმარებლის ტექსტი f-string-ით.",
+          "pg_dump ქმნის ლოგიკურ ასლს; pg_restore ან psql შესაბამის ფორმატს აღადგენს. აღდგენა წინასწარ გამოცადე სხვა ცარიელ ბაზაში. პაროლები შეინახე გარემოს ცვლადებში, არ ატვირთო Git-ში."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "მაგალითი აჩვენებს უსაფრთხო პარამეტრიან მოთხოვნას Psycopg 3-ით; pip install \"psycopg[binary]\" და DATABASE_URL გარემოში. კავშირის კონტექსტი დახურავს კავშირს."
+        ],
+        "code": "import os\nimport psycopg\n\nwith psycopg.connect(os.environ[\"DATABASE_URL\"]) as conn:\n    with conn.cursor() as cur:\n        cur.execute(\"SELECT name FROM customers WHERE id = %s\", (1,))\n        print(cur.fetchone()[0])",
+        "output": "Ana",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "Role",
+        "მომხმარებლის უფლებები"
+      ],
+      [
+        "Parameter",
+        "მოთხოვნის ცალკე მონაცემი"
+      ],
+      [
+        "Backup",
+        "აღდგენის ასლი"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "Role",
+        "q": "SQL injection-ის თავიდან ასაცილებლად რა გამოიყენო?",
+        "options": [
+          "f-string მომხმარებლის ტექსტით",
+          "პარამეტრიანი მოთხოვნა",
+          "მხოლოდ str()"
+        ],
+        "answer": 1,
+        "why": "პარამეტრი მონაცემს SQL სინტაქსისგან გამოყოფს."
+      },
+      {
+        "tag": "Parameter",
+        "q": "აპლიკაციას superuser სჭირდება?",
+        "options": [
+          "ყოველთვის",
+          "მხოლოდ SELECT-ისთვის",
+          "არა"
+        ],
+        "answer": 2,
+        "why": "მიეცი მხოლოდ საჭირო უფლებები."
+      },
+      {
+        "tag": "Backup",
+        "q": "Backup როდისაა სანდო?",
+        "options": [
+          "როდესაც აღდგენა გამოცდილია",
+          "როცა უბრალოდ ფაილი არსებობს",
+          "როცა ფაილი Git-შია"
+        ],
+        "answer": 0,
+        "why": "აღდგენის ტესტი ამოწმებს, რომ ასლი გამოსადეგია."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "პარამეტრიანი მოთხოვნით იპოვე შეკვეთის 3 სტატუსი; გამოიყენე Python და იგივე DATABASE_URL.",
+      "starter": "",
+      "solution": "import os\nimport psycopg\n\nwith psycopg.connect(os.environ[\"DATABASE_URL\"]) as conn:\n    with conn.cursor() as cur:\n        cur.execute(\"SELECT status FROM orders WHERE id = %s\", (3,))\n        print(cur.fetchone()[0])",
+      "type": "external",
+      "expectedOutput": "paid"
+    },
+    "source": "https://www.postgresql.org/docs/current/backup.html",
+    "module": 3,
+    "language": "Python 3"
+  },
+  {
+    "slug": "sql-project",
+    "title": "PostgreSQL პროექტი — შეკვეთების ანალიტიკა",
+    "subtitle": "SQL რეპორტი და მონაცემთა მოდელი",
+    "duration": "45–75 წუთი (პრაქტიკის ჩათვლით)",
+    "prerequisites": [
+      "sql-security"
+    ],
+    "objectives": [
+      "შეჯამებული შედეგი",
+      "მონაცემთა მთლიანობა",
+      "შენახული მოთხოვნის ხედვა"
+    ],
+    "sections": [
+      {
+        "heading": "ძირითადი იდეა",
+        "paragraphs": [
+          "ამ პროექტში გამოიყენე customers/orders საცდელი სქემა. მოთხოვნები: ყველა მომხმარებლის ჩვენება, paid შეკვეთების ჯამი, paid შეკვეთების რაოდენობა და მომხმარებელი შეკვეთის გარეშე. შედეგი დაალაგე ჯამის კლებადობით და id-ით.",
+          "LEFT JOIN-ის ON პირობაში paid ფილტრი მომხმარებელს შეკვეთის გარეშეც ტოვებს. COALESCE(SUM(...),0) ცარიელ ჯამს 0-ად გარდაქმნის. COUNT(o.id) NULL დამთხვევას არ ითვლის."
+        ],
+        "code": null,
+        "output": null,
+        "note": null
+      },
+      {
+        "heading": "მაგალითი ნაბიჯ-ნაბიჯ",
+        "paragraphs": [
+          "VIEW მოთხოვნის სახელია და ჩვეულებრივი view ცალკე მონაცემს მუდმივად არ ინახავს. დაწერე report.sql; დაამატე README მოთხოვნის გაშვების ნაბიჯებით."
+        ],
+        "code": "CREATE OR REPLACE VIEW customer_report AS\nSELECT c.id,c.name,COALESCE(SUM(o.amount),0) AS total,COUNT(o.id) AS paid_count\nFROM customers c LEFT JOIN orders o ON o.customer_id=c.id AND o.status='paid'\nGROUP BY c.id,c.name;\nSELECT name,total,paid_count FROM customer_report ORDER BY total DESC,id;",
+        "output": "Gio | 120.00 | 1\nAna | 50.00 | 1\nNino | 0 | 0",
+        "note": null
+      }
+    ],
+    "terms": [
+      [
+        "Report",
+        "შეჯამებული შედეგი"
+      ],
+      [
+        "Data integrity",
+        "მონაცემთა მთლიანობა"
+      ],
+      [
+        "View",
+        "შენახული მოთხოვნის ხედვა"
+      ]
+    ],
+    "questions": [
+      {
+        "tag": "Report",
+        "q": "LEFT JOIN-ის ფილტრი ON-ში რატომაა?",
+        "options": [
+          "ცხრილის წასაშლელად",
+          "სვეტის ტიპის შესაცვლელად",
+          "შეკვეთის გარეშე მომხმარებლის შესანარჩუნებლად"
+        ],
+        "answer": 2,
+        "why": "WHERE-ში მარჯვენა პირობა NULL რიგს გამორიცხავდა."
+      },
+      {
+        "tag": "Data integrity",
+        "q": "COALESCE(NULL,0) რას აბრუნებს?",
+        "options": [
+          "0",
+          "NULL",
+          "1"
+        ],
+        "answer": 0,
+        "why": "COALESCE პირველ არა-NULL მნიშვნელობას აბრუნებს."
+      },
+      {
+        "tag": "View",
+        "q": "VIEW ჩვეულებრივ რას ინახავს?",
+        "options": [
+          "ყველა რიგის დამოუკიდებელ ასლს",
+          "მოთხოვნის განსაზღვრებას",
+          "სერვერის პაროლს"
+        ],
+        "answer": 1,
+        "why": "ჩვეულებრივი view მოთხოვნას ასრულებს წაკითხვისას."
+      }
+    ],
+    "practice": {
+      "title": "დამოუკიდებელი პრაქტიკა",
+      "prompt": "დაწერე view-ზე მოთხოვნა, რომელიც აჩვენებს მხოლოდ იმ ადამიანებს, ვისაც paid შეკვეთა არ აქვს.",
+      "starter": "",
+      "solution": "SELECT name FROM customer_report WHERE paid_count=0 ORDER BY id;",
+      "type": "external",
+      "expectedOutput": "Nino"
+    },
+    "source": "https://www.postgresql.org/docs/current/tutorial-views.html",
+    "module": 3,
+    "language": "SQL"
+  }
+]

@@ -1,26 +1,54 @@
-# 404error — სასწავლო სისტემის სამუშაო ვერსია
+# 404error — Backend learning platform
 
-## რეალურად დასრულებული
-- Python Fundamentals: 4 გაკვეთილი (შესავალი, ტიპები/არითმეტიკა, პირობები, ციკლები)
-- 46 სასწავლო კითხვა და 4 Python პრაქტიკული სავარჯიშო
-- 24-კითხვიანი შემაჯამებელი თეორიული ტესტი (შეფასება სერვერულ API route-ში)
-- Pyodide-ის ლოკალური გაშვების მომზადება; კომპონენტი Worker-ში მუშაობს
-- **სხვა კურსები ჯერ არ არის გამოქვეყნებული**; მათ არ აქვთ დასრულებული გაკვეთილები/გამოცდები.
+ქართული / English სასწავლო ვებსაიტი. არსებული Next.js 15 + React 19 + Supabase Auth/Postgres.
 
-## ლოკალური გაშვება
-1. `npm install`
-2. `npm run setup:python`
-3. `npm run dev`
-4. გახსენით `/courses/python-basics`, `/exam/python-basics`
+| კურსი | გაკვეთილი | მოდული |
+| --- | ---: | ---: |
+| Python | 37 | 8 |
+| PostgreSQL | 12 | 3 |
+| Django & REST API | 15 | 4 |
+| Git & Software Engineering | 8 | 3 |
+| **სულ** | **72** | **18** |
 
-## საჯარო გაშვების ბლოკერები
-- გამოცდის შედეგები ჯერ არ უკავშირდება სანდო მომხმარებლის იდენტობას ან Supabase-ის სერვერულ შენახვას.
-- თეორიული გამოცდის 80% ჯერ არ ბლოკავს სერვერის დონეზე მომავალ ეტაპებს.
-- Pyodide-ის Worker **არ არის სრულფასოვანი უსაფრთხოების საზღვარი** მტრულად დაწერილი კოდისთვის: საჭიროა გაშვების იზოლაცია განცალკევებულ origin-ზე ან სანდო sandbox სამსახურში.
-- სრული პრაქტიკული გამოცდის სერვერული შეფასება ჯერ არ არსებობს.
-- HTML/CSS, JavaScript, React, Next.js, PostgreSQL, Django და Engineering კურსები ჯერ საჭიროებს სრული მასალის დაწერასა და გადამოწმებას.
-- Next.js დამოკიდებულება მითითებულია 15.5.31-ზე, 2026-12-15 უსაფრთხოების პაჩის შესაბამისად. ამ გარემოში npm registry არ იტვირთება, ამიტომ lockfile და build თქვენი მანქანის ქსელით უნდა განახლდეს და შემდეგ შემოწმდეს.
-- არ გამოაქვეყნოთ როგორც „ოფიციალური დასრულებული პლატფორმა“ სანამ ბლოკერები არ მოგვარდება.
+თითო გაკვეთილში თეორია, მაგალითი, ქართული/ინგლისური ტერმინები, კითხვები, დამოუკიდებელი პრაქტიკა, მოსალოდნელი Output და დასამალი ამოხსნა. მოდულების შემაჯამებელი და ცალკე კურსის საბოლოო გამოცდა. Frontend ამ ეტაპზე უცვლელია.
 
-## ხარისხის შემოწმება
-`python3 scripts/check_lessons.py` — ყველა გაკვეთილის Python მაგალითს ეშვება და მოსალოდნელ Output-ს ადარებს.
+## ლოკალურად
+
+დააყენე Node.js 22.19+ (LTS). არსებული პროექტიდან დააკოპირე .env.local ან .env.example-ის ასლი შეავსე Supabase URL-ით და Publishable Key-ით. რეალური .env ფაილები Git-ში არ ატვირთო.
+
+```bash
+npm ci
+npm run dev -- --hostname 127.0.0.1
+```
+
+## შემოწმება
+
+```bash
+npm run typecheck
+npm run check:python
+npm run check:backend
+npm run check:conflicts
+npm run build
+```
+
+დამოუკიდებელი მაგალითი `examples/task-api` არის Django Task API; ინსტრუქციები მის README-შია. SQL seed: `public/downloads/postgresql-seed.sql`. Python პროექტი და SQL გაკვეთილები მხოლოდ სასწავლო ბაზაში გაუშვი.
+
+## Supabase
+
+არსებული public.lesson_progress ცხრილი ყველა კურსისთვის გამოიყენება. ძველი Python lesson_slug-ები შენარჩუნებულია, ახალი გაკვეთილების slug-ები უნიკალურია. არსებული პროექტისთვის ახალი SQL მიგრაცია არ არის საჭირო. ახალ პროექტში schema.sql ერთხელ გაუშვი SQL Editor-ში. გამოიყენე მხოლოდ publishable key, არასოდეს secret/service-role key.
+
+## Cloudflare Workers
+
+არსებული Next.js 15 ვერსია შენარჩუნებულია. OpenNext adapter და Wrangler უკვე კონფიგურირებულია. server-side exam POST API-ის გამო static Pages export საკმარისი არ არის.
+
+1. Cloudflare Workers & Pages → Create application → Worker → Import a repository (GitHub). აირჩიე 404error-ის განახლებული branch და პროექტის root.
+2. Build command: `npm run build:cloudflare`
+3. Deploy command: `npx opennextjs-cloudflare deploy`
+4. Build variables: NEXT_PUBLIC_SUPABASE_URL და NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (ორივე არსებული .env.local-იდან; მხოლოდ საჯარო გასაღები). Runtime-ზეც შეიძლება მიუთითო იგივე საჯარო ცვლადები. Build-time პარამეტრები აუცილებელია Next.js-ის NEXT_PUBLIC მნიშვნელობებისთვის.
+5. გამოქვეყნების შემდეგ Supabase Authentication → URL Configuration: Site URL და redirect allowlist-ში დაამატე ზუსტი HTTPS დომენი საჭირო callback-ისთვის. გადაამოწმე signup/login/logout და პროგრესის შენახვა.
+
+ადგილობრივი Cloudflare preview: `npm run preview`. ავტორიზებულ Wrangler-ით პირდაპირი deploy: `npm run deploy`.
+
+შენიშვნა: გამოცდა სერვერზე აფასებს თეორიულ პასუხებს. 80%-იანი ზღვარი თვითშემოწმების მიზანია; ოფიციალური სერტიფიცირება და გაკვეთილების ჩაკეტვა არ არის ჩართული. პრაქტიკა კეთდება სტუდენტის კომპიუტერში.
+
+ოფიციალური ინსტრუქცია: https://developers.cloudflare.com/workers/framework-guides/web-apps/opennext/

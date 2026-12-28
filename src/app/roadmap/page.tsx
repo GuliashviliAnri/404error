@@ -16,7 +16,7 @@ function Branch({title,subtitle,steps,active,setActive,kind}:{title:string;subti
   <div className="branch-nodes">{steps.map((slug,i)=>{const c=getCourse(slug);const expanded=active===slug;return <div className={'tree-stage '+(expanded?'is-open':'')} key={slug}>
     <div className="tree-stage-connector" aria-hidden="true"><span>{i+1}</span></div>
     <div className="tree-stage-content"><button type="button" className="tree-stage-button" aria-expanded={expanded} onClick={()=>setActive(expanded?null:slug)}><TechLogo course={c} size={30}/><span className="tree-stage-copy"><strong>{c.title}</strong><small>{c.subtitle}</small></span><span className="tree-stage-chevron"><UIIcon name="chevron" size={18}/></span></button>
-    <div className="tree-stage-expand"><div className="tree-stage-expand-inner"><p>{c.lessons} დაგეგმილი გაკვეთილი · თეორია · პრაქტიკული სავარჯიშოები. მასალები ეტაპობრივად გამოქვეყნდება შემოწმების შემდეგ.</p><Link href={`/courses/${slug}`} className="tree-stage-link">კურსის ნახვა <span aria-hidden="true">↗</span></Link></div></div></div>
+    <div className="tree-stage-expand"><div className="tree-stage-expand-inner"><p>{c.lessons} გამოქვეყნებული გაკვეთილი · თეორია · პრაქტიკული სავარჯიშოები. მასალები ეტაპობრივად გამოქვეყნდება შემოწმების შემდეგ.</p><Link href={`/courses/${slug}`} className="tree-stage-link">კურსის ნახვა <span aria-hidden="true">↗</span></Link></div></div></div>
   </div>})}</div>
  </section>
 }
@@ -36,7 +36,7 @@ function RoadmapInner(){
    <div className="tree-merge" aria-hidden="true"><span/></div>
    <div className="tree-finish"><div className="tree-finish-icon"><UIIcon name="fullstack" size={24}/></div><div><span className="tree-finish-eyebrow">გაერთიანება და პრაქტიკა</span><strong>Git, Testing & რეალური პროექტი</strong><small>GitHub · ტესტირება · უსაფრთხოება · Deployment</small></div><Link href="/courses/engineering" className="btn btn-primary btn-small">კურსის ნახვა ↗</Link></div>
   </div>
-  <div className="tree-footer-widgets"><div className="tree-info-widget"><span className="tree-widget-icon"><UIIcon name="roadmap" size={22}/></span><div><strong>შენი საკუთარი ტემპი</strong><p>შეგიძლია გაკვეთილებს დაუბრუნდე ნებისმიერ დროს. 80%-იანი გამოცდით განბლოკვა ჯერ დაგეგმილი ფუნქციაა და ამ ხედში რეალურ პროგრესად არ არის ნაჩვენები.</p></div></div><div className="tree-info-widget"><span className="tree-widget-icon"><UIIcon name="code" size={22}/></span><div><strong>ისწავლე პრაქტიკით</strong><p>გაკვეთილი → ახსნა → კოდის ანალიზი → პრაქტიკა → შემოწმება. თითოეული მოდული წინარე ცოდნას ეყრდნობა.</p></div></div></div>
+  <div className="tree-footer-widgets"><div className="tree-info-widget"><span className="tree-widget-icon"><UIIcon name="roadmap" size={22}/></span><div><strong>შენი საკუთარი ტემპი</strong><p>შეგიძლია გაკვეთილებს დაუბრუნდე ნებისმიერ დროს. 80%-იანი გამოცდით განბლოკვა ჯერ დაგეგმილი ფუნქციაა და ამ ხედში რეალურ პროგრესად არ არის ნაჩვენები.</p></div></div><div className="tree-info-widget"><span className="tree-widget-icon"><UIIcon name="practice" size={22}/></span><div><strong>ისწავლე პრაქტიკით</strong><p>გაკვეთილი → ახსნა → კოდის ანალიზი → პრაქტიკა → შემოწმება. თითოეული მოდული წინარე ცოდნას ეყრდნობა.</p></div></div></div>
  </main>
 }
 export default function Roadmap(){return <Suspense fallback={<main className="container page">იტვირთება...</main>}><RoadmapInner/></Suspense>}
