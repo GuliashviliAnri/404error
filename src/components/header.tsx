@@ -6,6 +6,7 @@ import ThemeToggle from './theme-toggle';
 import { getBrowserSupabase } from '@/lib/supabase';
 
 export default function Header() {
+  const [menuOpen, setMenuOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [checking, setChecking] = useState(true);
   const [signingOut, setSigningOut] = useState(false);
@@ -37,11 +38,11 @@ export default function Header() {
     <header className="site-header">
       <div className="header-inner container">
         <Link className="brand" href="/"><span className="brand-mark">&lt;/&gt;</span> 404<span className="brand-accent">error</span></Link>
-        <nav className="top-nav" aria-label="მთავარი ნავიგაცია">
+        <button className="mobile-menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="primary-nav" aria-label={menuOpen ? "მენიუს დახურვა" : "მენიუს გახსნა"} onClick={()=>setMenuOpen(!menuOpen)}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">{menuOpen?<path d="m6 6 12 12M18 6 6 18"/>:<path d="M4 6h16M4 12h16M4 18h16"/>}</svg></button>
+        <nav id="primary-nav" className={`top-nav${menuOpen ? " is-open" : ""}`} aria-label="მთავარი ნავიგაცია" onClick={()=>setMenuOpen(false)}>
           <Link href="/">მთავარი</Link>
           <Link href="/courses">კურსები</Link>
           <Link href="/roadmap">Roadmap</Link>
-          <Link href="/arena">Arena</Link>
           <Link href="/dashboard">ჩემი პანელი</Link>
         </nav>
         <div className="header-actions">

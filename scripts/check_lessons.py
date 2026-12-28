@@ -10,6 +10,8 @@ import multiprocessing as mp
 import pathlib
 import signal
 import sys
+import tempfile
+import os
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "scripts" / "lesson-fixtures.json"
@@ -26,8 +28,14 @@ def _check_example(item):
         if hasattr(signal, "SIGALRM"):
             signal.signal(signal.SIGALRM, _timeout)
             signal.alarm(3)
-        with contextlib.redirect_stdout(output):
-            exec(compile(source, f"{slug}/{heading}", "exec"), {"__name__": "__main__"})
+        previous = os.getcwd()
+        with tempfile.TemporaryDirectory() as directory:
+            try:
+                os.chdir(directory)
+                with contextlib.redirect_stdout(output):
+                    exec(compile(source, f"{slug}/{heading}", "exec"), {"__name__": "__main__"})
+            finally:
+                os.chdir(previous)
         result = output.getvalue().strip()
         if result != expected.strip():
             return f"{slug}: {heading}: output mismatch: {result!r} != {expected.strip()!r}"
@@ -55,9 +63,14 @@ def main():
         for section in lesson["sections"]:
             if section.get("code"):
                 examples.append((slug, section["heading"], section["code"], section.get("output") or ""))
+        practice = lesson["practice"]
+        if practice.get("solution") and practice.get("expectedOutput") is not None:
+            examples.append((slug, "Practice solution", practice["solution"], practice["expectedOutput"]))
         for question in lesson["questions"]:
             if not isinstance(question["answer"], int) or not 0 <= question["answer"] < len(question["options"]):
                 errors.append(f"{slug}: Invalid answer index: {question['q']}")
+            elif question.get("code") and any(word in question["q"] for word in ("დაიბეჭდება", "დაბეჭდავს", "ბეჭდავს", "გამოჩნდება", "ორი print")):
+                examples.append((slug, "Quiz output", question["code"], question["options"][question["answer"]]))
     # One worker per CPU core (capped) avoids repeated Python startup overhead.
     with mp.Pool(processes=min(4, mp.cpu_count() or 1)) as pool:
         errors.extend(result for result in pool.imap_unordered(_check_example, examples) if result)
