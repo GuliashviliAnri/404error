@@ -381,3 +381,42 @@ main{animation:page-arrive .38s cubic-bezier(.2,.8,.2,1) both}
  .dashboard-course-percent strong{font-size:20px}
  .dashboard-resume{font-size:10px;padding:8px}
 }
+
+/* Lesson progress: keep the reading area visible on phones and tablets. */
+.lesson-sidebar-toggle{display:none}
+.lesson-sidebar-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.python-lesson-completion>p[role]{flex-basis:100%;font-size:12px;line-height:1.6}
+@media(max-width:950px){
+ .lesson-v2 .lesson-layout{gap:20px}
+ .lesson-v2 .lesson-sidebar{padding:12px 14px;overflow:visible;border-radius:14px}
+ .lesson-sidebar-desktop-heading,.lesson-sidebar .notice{display:none}
+ .lesson-sidebar-toggle{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:48px;padding:2px 0;border:0;background:none;color:var(--text);cursor:pointer}
+ .lesson-sidebar-toggle-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--accent-soft);color:var(--accent);flex:none}
+ .lesson-sidebar-toggle-copy{display:grid;gap:2px;flex:1;min-width:0}
+ .lesson-sidebar-toggle-copy strong{font-size:14px;line-height:1.5}
+ .lesson-sidebar-toggle-copy small{font-size:11px;color:var(--muted)}
+ .lesson-sidebar-toggle-chevron{flex:none;color:var(--muted);transition:transform .2s ease}
+ .lesson-sidebar-toggle[aria-expanded=true] .lesson-sidebar-toggle-chevron{transform:rotate(180deg)}
+ .lesson-sidebar .lesson-sidebar-progress{margin:10px 0 0;padding:9px 11px;gap:6px;background:var(--surface2)}
+ .lesson-sidebar nav{display:none}
+ .lesson-sidebar nav.is-expanded{display:block;margin-top:12px;border-top:1px solid var(--border);padding-top:6px;max-height:min(330px,45vh);overscroll-behavior:contain}
+ .lesson-sidebar nav .lesson-nav-link{min-height:44px;padding:10px 8px;margin:2px 0}
+ .lesson-v2 .python-lesson-completion{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:13px;padding:16px;border-radius:14px}
+ .lesson-v2 .python-lesson-completion>div{min-width:0}
+ .lesson-v2 .python-lesson-completion h3{font-size:17px;line-height:1.5;margin:5px 0}
+ .lesson-v2 .python-lesson-completion p{font-size:13px;line-height:1.65}
+ .lesson-v2 .python-lesson-completion .btn{width:100%;min-height:46px;white-space:normal;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){.lesson-sidebar-toggle-chevron{transition:none}}
+
+
+/* Desktop lesson sidebar: don't move the full page or reflow the list while progress loads. */
+@media(min-width:951px){
+ .lesson-v2{animation:none;transform:none}
+ .lesson-v2 .lesson-sidebar{display:flex;flex-direction:column;overflow:hidden}
+ .lesson-sidebar-desktop-heading,.lesson-sidebar .lesson-sidebar-progress{flex:none}
+ .lesson-sidebar nav{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-gutter:stable}
+ .lesson-sidebar .notice{display:none}
+ .lesson-sidebar .lesson-nav-link,.lesson-sidebar .lesson-nav-link.sidebar-active{font-weight:500}
+}
+.lesson-sidebar-progress.is-pending .python-progress-bar>span{width:0}

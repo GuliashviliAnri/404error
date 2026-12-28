@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { getBrowserSupabase } from '@/lib/supabase';
 import TechLogo from '@/components/tech-logo';
@@ -17,9 +17,27 @@ type ProgressState = {
 };
 
 const progressChanged = '404error:lesson-progress-changed';
+const initialProgress:ProgressState = {userId:null, completed:[], loading:true, error:''};
+// Keep the last confirmed progress in this tab between lesson routes.
+// The auth listener invalidates it even if no lesson is currently mounted.
+let sidebarProgressCache:ProgressState|null = null;
+let cacheAuthClient:ReturnType<typeof getBrowserSupabase> = null;
+let cacheUserId:string|null = null;
+const lessonSidebarScroll = new Map<string,number>();
 
-export function usePythonProgress() {
-  const [state, setState] = useState<ProgressState>({ userId: null, completed: [], loading: true, error: '' });
+function watchProgressIdentity() {
+  const supabase = getBrowserSupabase();
+  if (!supabase || cacheAuthClient === supabase) return;
+  cacheAuthClient = supabase;
+  supabase.auth.onAuthStateChange((_event, session) => {
+    const id = session?.user.id ?? null;
+    if (sidebarProgressCache?.userId !== id) sidebarProgressCache = null;
+    cacheUserId = id;
+  });
+}
+
+export function usePythonProgress(keepLessonProgress = false) {
+  const [state, setState] = useState<ProgressState>(() => keepLessonProgress && sidebarProgressCache ? sidebarProgressCache : initialProgress);
 
   const refresh = useCallback(async () => {
     const supabase = getBrowserSupabase();
@@ -27,6 +45,7 @@ export function usePythonProgress() {
       setState({userId: null, completed: [], loading: false, error: 'Supabase-ის პარამეტრები არ არის დაყენებული.'});
       return;
     }
+    watchProgressIdentity();
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError && authError.name !== 'AuthSessionMissingError') {
       setState({userId: null, completed: [], loading: false, error: 'ანგარიშის შემოწმება ვერ შესრულდა. სცადე გვერდის განახლება.'});
@@ -44,7 +63,9 @@ export function usePythonProgress() {
       setState({userId: user.id, completed: [], loading: false, error: 'პროგრესის წაკითხვა ვერ მოხერხდა: ' + error.message});
       return;
     }
-    setState({userId: user.id, completed: (data ?? []).map(row => row.lesson_slug), loading: false, error: ''});
+    const confirmed = {userId: user.id, completed: (data ?? []).map(row => row.lesson_slug), loading: false, error: ''};
+    if (cacheUserId === user.id) sidebarProgressCache = confirmed;
+    setState(confirmed);
   }, []);
 
   useEffect(() => {
@@ -128,25 +149,47 @@ export function PythonDashboardProgress({modules, courseSlug="python-basics", co
 }
 
 export function PythonLessonSidebar({lessons, currentSlug, courseLabel="Python"}: {lessons: CourseLesson[]; currentSlug: string;courseLabel?:string}) {
-  const {completedSet, userId, loading, error} = usePythonProgress();
-  const sidebarRef = useRef<HTMLElement>(null);
+  const {completedSet, userId, loading, error} = usePythonProgress(true);
+  const navRef = useRef<HTMLElement>(null);
+  const [openSlug, setOpenSlug] = useState<string | null>(null);
+  const expanded = openSlug === currentSlug;
+  const currentIndex = lessons.findIndex(lesson => lesson.slug === currentSlug);
   const currentRef = useRef<HTMLAnchorElement>(null);
   const ready = !!userId && !loading && !error;
   const count = ready ? lessons.filter(lesson => completedSet.has(lesson.slug)).length : 0;
 
-  useEffect(() => {
-    const sidebar = sidebarRef.current;
+  useLayoutEffect(() => {
+    const nav = navRef.current;
     const current = currentRef.current;
-    if (!sidebar || !current || sidebar.scrollHeight <= sidebar.clientHeight) return;
-    const top = current.getBoundingClientRect().top - sidebar.getBoundingClientRect().top + sidebar.scrollTop;
-    sidebar.scrollTop = Math.max(0, top - sidebar.clientHeight / 2 + current.offsetHeight / 2);
-  }, [currentSlug]);
+    if (!nav || !current || !nav.clientHeight) return;
+    const desktop = window.matchMedia('(min-width: 951px)').matches;
+    if (desktop) nav.scrollTop = lessonSidebarScroll.get(courseLabel) ?? 0;
+    const row = current.getBoundingClientRect();
+    const list = nav.getBoundingClientRect();
+    if (!desktop || row.top < list.top || row.bottom > list.bottom) {
+      const top = row.top - list.top + nav.scrollTop;
+      nav.scrollTop = Math.max(0, top - nav.clientHeight / 2 + current.offsetHeight / 2);
+    }
+  }, [currentSlug, expanded, courseLabel]);
 
-  return <aside className="panel lesson-sidebar" ref={sidebarRef} aria-label={courseLabel+" · სწავლის გეგმა"}>
-    <span className="kicker">{courseLabel} · სწავლის გეგმა</span>
-    <h3>გაკვეთილები</h3>
-    {ready && <div className="lesson-sidebar-progress"><span>{count}/{lessons.length} გავლილია</span><strong>{percentage(count, lessons.length)}%</strong><ProgressBar value={percentage(count, lessons.length)} label={courseLabel+" · პროგრესი"}/></div>}
-    <nav aria-label={courseLabel+" · გაკვეთილები"}>
+  return <aside className="panel lesson-sidebar" aria-label={courseLabel+" · სწავლის გეგმა"}>
+    <div className="lesson-sidebar-desktop-heading">
+      <span className="kicker">{courseLabel} · სწავლის გეგმა</span>
+      <h3>გაკვეთილები</h3>
+    </div>
+    <button type="button" className="lesson-sidebar-toggle" aria-expanded={expanded} aria-controls="lesson-sidebar-list" onClick={() => setOpenSlug(expanded ? null : currentSlug)}>
+      <span className="lesson-sidebar-toggle-icon"><UIIcon name="book" size={19}/></span>
+      <span className="lesson-sidebar-toggle-copy"><strong>გაკვეთილები</strong><small>გაკვეთილი {currentIndex + 1}/{lessons.length}</small></span>
+      <UIIcon name="chevron" size={20} className="lesson-sidebar-toggle-chevron"/>
+    </button>
+    <div className={`lesson-sidebar-progress${ready ? '' : ' is-pending'}`} aria-busy={loading}>
+      <span>{ready ? `${count}/${lessons.length} გავლილია` : loading ? 'პროგრესი იტვირთება…' : error ? 'პროგრესი მიუწვდომელია' : 'პროგრესი · შესვლის შემდეგ'}</span>
+      <strong>{ready ? `${percentage(count, lessons.length)}%` : '—'}</strong>
+      {ready ? <ProgressBar value={percentage(count, lessons.length)} label={courseLabel+" · პროგრესი"}/> : <div className="python-progress-bar" aria-hidden="true"/>}
+    </div>
+    <nav id="lesson-sidebar-list" ref={navRef} className={expanded ? 'is-expanded' : ''} onScroll={(event) => {
+      if(window.matchMedia('(min-width: 951px)').matches) lessonSidebarScroll.set(courseLabel,event.currentTarget.scrollTop);
+    }} aria-label={courseLabel+" · გაკვეთილები"}>
       {lessons.map((lesson, index) => {
         const active = lesson.slug === currentSlug;
         const done = ready && completedSet.has(lesson.slug);
@@ -221,7 +264,7 @@ export function PythonLessonCompletion({slug}: {slug: string}) {
     setMessage(result ?? 'გაკვეთილი შენახულია შენს პროგრესში ✓');
   }
   return <section className="panel python-lesson-completion">
-    <div><span className="kicker">გაკვეთილის პროგრესი</span><h3>{done ? '✓ გავლილად არის მონიშნული' : 'დაასრულე გაკვეთილი'}</h3><p>როდესაც თეორიას, კითხვებსა და პრაქტიკას გაივლი, მონიშნე ეს გაკვეთილი. ეს თვითდადასტურებაა და არა გამოცდის ქულა.</p></div>
+    <div><span className="kicker">გაკვეთილის პროგრესი</span><h3>{done ? '✓ გავლილად არის მონიშნული' : 'დაასრულე გაკვეთილი'}</h3><p>{done ? 'შენახულია შენს პროგრესში.' : 'თეორიის, კითხვებისა და პრაქტიკის შემდეგ მონიშნე გაკვეთილი. ეს გამოცდის ქულა არ არის.'}</p></div>
     {loading ? <span>იტვირთება…</span> : userId && !error ? <button type="button" className="btn btn-primary" disabled={busy || done} onClick={save}>{busy ? 'ინახება…' : done ? '✓ გავლილია' : '✓ გავიარე ეს გაკვეთილი'}</button> : <Link className="btn btn-outline" href="/login">შესვლა პროგრესის შესანახად ↗</Link>}
     {(error || message) && <p role={error?'alert':'status'}>{error || message}</p>}
   </section>;
